@@ -19,6 +19,26 @@
       "trampoline_symbols": 0,
       "zephyr_version": "4.4.2 (v4.4.2)"
     },
+    "nucleo_f767zi": {
+      "build_dir": "build_size_nucleo_f767zi",
+      "framework_function_symbols": 524,
+      "framework_objects": 42,
+      "g2_compare": true,
+      "git_dirty": true,
+      "git_head": "f251c107a118c60413735f4f52af10ade3deea5a",
+      "nm_tool": "arm-zephyr-eabi-nm.exe",
+      "osal_function_symbols": 2,
+      "osal_objects": 1,
+      "size": {
+        "bss": 227857,
+        "data": 600,
+        "dec": 352109,
+        "text": 123652
+      },
+      "status": "collected",
+      "trampoline_symbols": 1,
+      "zephyr_version": "4.4.99 (v4.4.0-7427-gc7991a892c2c)"
+    },
     "qemu_riscv32": {
       "build_dir": "build_size_qemu_riscv32",
       "framework_function_symbols": 524,
@@ -39,7 +59,7 @@
       "zephyr_version": "4.4.99 (v4.4.0-7427-gc7991a892c2c)"
     }
   },
-  "g2_board": "nucleo_f429zi",
+  "g2_board": "nucleo_f767zi",
   "threshold_ratio": "0.005",
   "version": 1
 }

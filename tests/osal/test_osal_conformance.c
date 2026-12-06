@@ -2,14 +2,15 @@
  * @file test_osal_conformance.c
  * @brief OSAL 在默认 port 上的契约测试
  *
- * 覆盖线程、同步、队列、内存、定时器、时间、原子和延迟工作，以及五类全零反初始化。
+ * 覆盖 §4.4 的线程标识、同步、队列、内存、定时器、时间、原子、字节序、延迟工作和五类全零反初始化。
  * @author zeh
- * @version 1.0
+ * @version 1.1
  * @date 2026-12-06
  *
  * @par 修改日志:
  *
  * Date       Version Author Description
+ * 2026-12-06 1.1     zeh    补线程标识、截止时间换算、让出与私有工作队列
  * 2026-12-06 1.0     zeh    一致性用例
  */
 
@@ -19,12 +20,18 @@
 
 #include <zeplod/zepl_os/zepl_os.h>
 
-static zepl_os_atomic_t g_atomic_value = ZEPL_OS_ATOMIC_INIT(0);
+static zepl_os_atomic_t    g_atomic_value = ZEPL_OS_ATOMIC_INIT(0);
+static zepl_os_thread_id_t g_worker_self_id;
 
 ZEPL_OS_STACK_DEFINE(g_worker_stack, 2048);
 ZEPL_OS_SLAB_DEFINE(g_osal_slab, 32, 2, sizeof(void*));
+#if ZEPL_OS_HAS_DWORK
+ZEPL_OS_STACK_DEFINE(g_osal_workq_stack, 2048);
+static zepl_os_workq_t g_osal_workq;
+#endif
 
 static void worker_give(void* arg) {
+    g_worker_self_id = zepl_os_thread_self();
     zepl_os_sem_give((zepl_os_sem_t*) arg);
 }
 
@@ -80,21 +87,30 @@ ZTEST(osal_conformance, test_deinit_zero_is_idempotent) {
 
 ZTEST(osal_conformance, test_thread_sync_and_join) {
     zepl_os_thread_t     thread;
+    zepl_os_thread_t     blank;
     zepl_os_sem_t        sem;
     zepl_os_thread_id_t  id;
     struct self_join_ctx self_join = {0};
     int64_t              before;
 
+    memset(&blank, 0, sizeof(blank));
+    zassert_true(zepl_os_thread_get_id(&blank) != zepl_os_thread_self());
+
     zassert_ok(zepl_os_sem_init(&sem, 0u, 1u));
     id = zepl_os_thread_create(&thread, g_worker_stack, ZEPL_OS_STACK_SIZEOF(g_worker_stack), worker_give, &sem, 5,
                                ZEPL_OS_FOREVER);
     zassert_not_null(id);
+    zassert_true(zepl_os_thread_get_id(&thread) == id);
     zassert_true((zepl_os_thread_set_name(&thread, "osal_worker") == 0) ||
                  (zepl_os_thread_set_name(&thread, "osal_worker") == -ENOTSUP));
     zassert_ok(zepl_os_thread_start(&thread));
     zassert_ok(zepl_os_sem_take(&sem, ZEPL_OS_MS(1000)));
+    zassert_true(g_worker_self_id == id);
+    zassert_true(zepl_os_thread_self() != id);
+    zepl_os_thread_yield();
     zassert_ok(zepl_os_thread_join(&thread, ZEPL_OS_MS(1000)));
     zassert_ok(zepl_os_thread_deinit(&thread));
+    zassert_true(zepl_os_thread_get_id(&thread) != zepl_os_thread_self());
     zassert_ok(zepl_os_sem_deinit(&sem));
 
     self_join.thread = &thread;
@@ -171,6 +187,7 @@ ZTEST(osal_conformance, test_mem_timer_time_atomic_dwork) {
     zepl_os_sem_t        dwork_sem;
     uint8_t              raw[4];
     zepl_os_deadline_t   deadline;
+    zepl_os_timeout_t    left;
     zepl_os_atomic_val_t old;
 
     zassert_ok(zepl_os_slab_alloc(&g_osal_slab, &block, ZEPL_OS_NO_WAIT));
@@ -193,6 +210,8 @@ ZTEST(osal_conformance, test_mem_timer_time_atomic_dwork) {
     zassert_ok(zepl_os_sem_deinit(&timer_sem));
 
     deadline = zepl_os_deadline_calc(ZEPL_OS_SEC(60));
+    left = zepl_os_deadline_timeout(deadline);
+    zassert_false(ZEPL_OS_TIMEOUT_EQ(left, ZEPL_OS_NO_WAIT));
     zassert_false(zepl_os_deadline_expired(deadline));
     zassert_true(zepl_os_uptime_get_32() > 0u || zepl_os_uptime_get() >= 0);
 #if ZEPL_OS_HAS_CYCLE64
@@ -227,6 +246,18 @@ ZTEST(osal_conformance, test_mem_timer_time_atomic_dwork) {
     zassert_true(zepl_os_dwork_schedule(&dwork, ZEPL_OS_MS(10)) >= 0);
     zassert_ok(zepl_os_sem_take(&dwork_sem, ZEPL_OS_MS(1000)));
     zassert_ok(zepl_os_dwork_cancel_sync(&dwork));
+
+    {
+        zepl_os_dwork_t queued;
+
+        memset(&g_osal_workq, 0, sizeof(g_osal_workq));
+        zassert_ok(zepl_os_workq_start(&g_osal_workq, g_osal_workq_stack, ZEPL_OS_STACK_SIZEOF(g_osal_workq_stack), 5,
+                                       "osal_wq"));
+        zassert_ok(zepl_os_dwork_init(&queued, dwork_expiry));
+        zassert_true(zepl_os_dwork_reschedule(&g_osal_workq, &queued, ZEPL_OS_MS(10)) >= 0);
+        zassert_ok(zepl_os_sem_take(&dwork_sem, ZEPL_OS_MS(1000)));
+        zassert_ok(zepl_os_dwork_cancel_sync(&queued));
+    }
     zassert_ok(zepl_os_sem_deinit(&dwork_sem));
 #else
     (void) dwork;

@@ -1,6 +1,6 @@
 > 语言: **中文** | [English](../../en/20-architecture/28-osal-cross-platform-design.md)
 
-> 受控发布：冻结基准 v3.6，源稿 sha256 前 12 位 `42976a6dad7d`。技术正文与该源稿一致；仅将草稿目录说明改为指向本受控副本。
+> 受控发布：冻结基准 v3.6，源稿 sha256 前 12 位 `42976a6dad7d`。该哈希标识冻结时的草稿。2026-12-06 Owner 施工修订已写入本受控副本：G2 的 ARM 对比板改为 `nucleo_f767zi`；并按 OSAL-013 补入 64+5 接口清单与 11 步移植指南初稿。不改应用默认配置，不改 CI。
 
 # OSAL 跨 RTOS 适配设计（v3.6）
 
@@ -18,7 +18,7 @@
 3. 推荐方案是「统一 API `zepl_os_*` + 每个 RTOS 一个 port」。Zephyr port 用类型别名加 inline 直通实现，不新增调用开销，公共头在 Zephyr 上的 ABI 与源码兼容性不变。
 4. 分阶段推进：S0 护栏与基线、S1 OSAL 与 Zephyr port、S2 FreeRTOS OSAL 薄片验证、S3 框架迁移、S4 框架跑上 FreeRTOS、S5a RT-Thread 全框架接入与 G3 复验；S5b（CMSIS-RTX5、NuttX、ThreadX 暂缓）与 S6（平台服务对齐）按需触发。S0–S4 及 S5a 为本次路线图必做范围，抽象先在 FreeRTOS 上实测验证（S2），再大规模迁移（S3）。
 
-Owner 决策项见 §8：其中路线图（FreeRTOS S2/S4 → RT-Thread S5a、ThreadX 暂缓）及 D2–D15 已按本次确认口径落定，D8 的 `.github/workflows/ci.yml` 实质改动仍须在修改 CI 前另行核准。
+Owner 决策项见 §8：其中路线图（FreeRTOS S2/S4 → RT-Thread S5a、ThreadX 暂缓）及 D2–D16 已按本次确认口径落定，D8 的 `.github/workflows/ci.yml` 实质改动仍须在修改 CI 前另行核准。
 
 ## 1. 目标、非目标与约束
 
@@ -539,7 +539,7 @@ S0 护栏与基线 ─► S1 OSAL + Zephyr port ─► S2 FreeRTOS 薄片 ─►
 | 编号 | 工作项 | 交付 |
 | --- | --- | --- |
 | OSAL-001 | 边界检查脚本 | `scripts/check_osal_boundary.py` 与基线文件；`--ratchet` 模式只许减不许增，`--goal` 模式要求中立集为 0，`--audit` 模式要求每个命中的不同符号都登记了映射（OSAL 名、钩子或例外），否则报错；判定规则与豁免清单见本节下文 |
-| OSAL-002 | 规模基线 | `scripts/size_baseline.py`：构建后取 `--size` 各项与函数数量，写出基线文件。快照覆盖 native_sim、qemu_riscv32、nucleo_f429zi；进入 G2 对比的是 nucleo_f429zi 的默认应用 |
+| OSAL-002 | 规模基线 | `scripts/size_baseline.py`：构建后取 `--size` 各项与函数数量，写出基线文件。快照覆盖 native_sim、qemu_riscv32、nucleo_f767zi；进入 G2 对比的是 nucleo_f767zi 的默认应用。芯片 SRAM 合计 512 KB（DTCM 128 KB，默认链接区 sram0 为 384 KB），默认配置可直接编过，不改应用默认配置 |
 | OSAL-003 | 冻结基线入库 | 把冻结后的设计稿发布为 `docs/zh-CN/20-架构设计/28-*.md` 与英文版，登记文档索引、代码文档映射与 `BILINGUAL_MAPPING` |
 
 边界脚本按下列九类规则判定。`--ratchet` 模式对原文计数，注释里的命中也计入基线；`--goal` 模式先去掉注释与字符串字面量再匹配，否则注释里出现的 `CONFIG_APPLICATION_INIT` 之类会让目标不可达。基线按文件、按类别记录，误命中只会让计数偏高，不会漏报。
@@ -567,7 +567,7 @@ S0 护栏与基线 ─► S1 OSAL + Zephyr port ─► S2 FreeRTOS 薄片 ─►
 | OSAL-010 | 公共头 | §4.4 全部头文件，中文 Doxygen（含 `zepl_os_thread_id_t`、`deinit`、`ZEPL_OS_TIMER_RUNS_IN_ISR` 与标准 errno 兜底） |
 | OSAL-011 | Zephyr port 与构建接入 | `src/osal/`、`ZEPL_OS_PORT` 选择（默认 zephyr）、根 CMake 与 Kconfig 登记 |
 | OSAL-012 | 一致性测试 | `tests/osal/`，每个原语至少一个契约用例，先在 Zephyr 上通过；同时引入 `tests/compat/zepl_test.h`，使新增的测试文件不直接包含 Zephyr 头 |
-| OSAL-013 | 移植指南初稿 | 在 OSAL-003 建立的文档中补全接口清单与移植指南章节，随代码同步 |
+| OSAL-013 | 移植指南初稿 | 64+5 接口清单与 11 步移植指南初稿见本节「移植指南初稿」。FreeRTOS 与 RT-Thread 写配置和差异；ThreadX 只标注暂缓 |
 
 完成判据：native_sim、qemu_riscv32、ARM 交叉构建全部通过；一致性测试通过；Doxygen 零新增告警；边界脚本基线不变。
 
@@ -596,7 +596,7 @@ S0 护栏与基线 ─► S1 OSAL + Zephyr port ─► S2 FreeRTOS 薄片 ─►
 | 2e | 公共头与配置层 | `include/zeplod/**` 去 Zephyr 头（含 `sys_watchdog.h:154,161,168` 3 处 `k_tid_t` 与 `ipc_service.h:135,162,178` 3 处 `struct k_thread*` 改用 `zepl_os_thread_id_t`）；`app_config.h` 改走 `zepl_os_cfg.h`；6 个混合文件拆分（`sys_watchdog.c:39-41` 的 `WDT_OPT_NONE` 随硬件路径一并拆入 `sys_watchdog_zephyr.c`）；白名单按文件登记；移除 `sys_log.c:19` 未使用的 `<zephyr/logging/log_ctrl.h>` |
 | 2f | 测试迁移 | `tests/` 改用 OSAL 名与 `zepl_test.h`，`tests/ztest_sync.h` 基于 OSAL 重写；4 处模拟 ISR 测试：`test_event_priority.c:87` 改调 `event_queue_enqueue_isr`、`:643,703` 改周期模式；`test_data_bus.c:193,992` 在 `ZEPL_OS_TIMER_RUNS_IN_ISR == 1` 时保持调 `data_bus_publish`，在 `== 0` 时改调 `data_bus_channel.h` 内部 `data_bus_publish_isr_internal`；`test_event_sticky.c:446` 走 `event_publish_from_isr` |
 
-每波完成判据：CI（或本地对齐脚本）的 native_sim 矩阵全绿；asan/ubsan、twister、ARM 交叉构建全绿；文档门禁与 `git diff --check` 通过；边界脚本中该波的类别计数归零；对默认应用在 nucleo_f429zi 上的 `--size` 与函数数量做对比，满足 G2 的阈值。
+每波完成判据：CI（或本地对齐脚本）的 native_sim 矩阵全绿；asan/ubsan、twister、ARM 交叉构建全绿；文档门禁与 `git diff --check` 通过；边界脚本中该波的类别计数归零；对默认应用在 nucleo_f767zi 上的 `--size` 与函数数量做对比，满足 G2 的阈值。
 
 S3 整体完成判据：`python scripts/check_osal_boundary.py --goal` 退出码为 0；Doxygen 零新增告警；在本地 Windows 上跑一次 qemu_riscv32 全矩阵并留存证据（D14）。
 
@@ -637,7 +637,7 @@ S3 收尾需要更新 `AGENTS.md` 的两条规则：第 5 节的 include 顺序�
 
 ### 移植工作清单
 
-适配一个新 RTOS 需要做的事情共 11 步，这也是移植指南的章节骨架。
+适配一个新 RTOS 需要做的事情共 11 步。下面先保留骨架，再给出 OSAL-013 的移植指南初稿。
 
 1. 固定内核版本与来源，确认许可证。
 2. 提供 port 类型头：对象类型（含 `zepl_os_thread_id_t`）、栈类型、超时类型、存储大小宏（含 RT-Thread 消息头开销）与标准 errno 兜底。
@@ -651,6 +651,102 @@ S3 收尾需要更新 `AGENTS.md` 的两条规则：第 5 节的 include 顺序�
 10. 跑通一致性测试，再跑通框架测试套。
 11. 按需补板级服务（控制台、键值存储、看门狗、故障钩子、重启），写该 RTOS 的已知差异表，按需接入 CI。
 
+### 移植指南初稿
+
+本节是 OSAL-013 的初稿，把上面 11 步写成可执行说明。实施对象是 FreeRTOS（S2、S4）和 RT-Thread（S5a）。ThreadX 按 Owner 决策暂缓、不排期：每步只标注差异，不给出实施步骤，也不新增 `ports/threadx/`。
+
+版本与许可证以 §3.1 表 4 为准：FreeRTOS-Kernel V11.3.3（MIT）、RT-Thread v5.3.0（Apache-2.0）。只使用这两个官方 tag。ThreadX 6.5.2（MIT）仅作备忘。
+
+#### 接口清单
+
+下表把 §4.4 表 5 至表 11 里的函数逐条列出。前 64 个是内核函数，后 5 个是可选延迟工作，不计入 64。宏（栈、静态对象、配置、日志、断言、工具宏）仍以表 5 至表 10 为准，不重复计数。
+
+| 序号 | 函数 | 头文件 | 上下文 | 组别 |
+| --- | --- | --- | --- | --- |
+| 1 | `zepl_os_thread_create` | `zepl_os_thread.h` | T | 内核 |
+| 2 | `zepl_os_thread_start` | `zepl_os_thread.h` | T | 内核 |
+| 3 | `zepl_os_thread_join` | `zepl_os_thread.h` | T | 内核 |
+| 4 | `zepl_os_thread_deinit` | `zepl_os_thread.h` | T | 内核 |
+| 5 | `zepl_os_thread_get_id` | `zepl_os_thread.h` | T | 内核 |
+| 6 | `zepl_os_thread_self` | `zepl_os_thread.h` | T | 内核 |
+| 7 | `zepl_os_thread_set_name` | `zepl_os_thread.h` | T | 内核 |
+| 8 | `zepl_os_thread_yield` | `zepl_os_thread.h` | T | 内核 |
+| 9 | `zepl_os_thread_sleep` | `zepl_os_thread.h` | T | 内核 |
+| 10 | `zepl_os_mutex_init` | `zepl_os_sync.h` | T | 内核 |
+| 11 | `zepl_os_mutex_deinit` | `zepl_os_sync.h` | T | 内核 |
+| 12 | `zepl_os_mutex_lock` | `zepl_os_sync.h` | T | 内核 |
+| 13 | `zepl_os_mutex_unlock` | `zepl_os_sync.h` | T | 内核 |
+| 14 | `zepl_os_sem_init` | `zepl_os_sync.h` | T | 内核 |
+| 15 | `zepl_os_sem_deinit` | `zepl_os_sync.h` | T | 内核 |
+| 16 | `zepl_os_sem_give` | `zepl_os_sync.h` | T | 内核 |
+| 17 | `zepl_os_sem_give_from_isr` | `zepl_os_sync.h` | T/I | 内核 |
+| 18 | `zepl_os_sem_take` | `zepl_os_sync.h` | T | 内核 |
+| 19 | `zepl_os_sem_reset` | `zepl_os_sync.h` | T | 内核 |
+| 20 | `zepl_os_spin_lock` | `zepl_os_sync.h` | T/I | 内核 |
+| 21 | `zepl_os_spin_unlock` | `zepl_os_sync.h` | T/I | 内核 |
+| 22 | `zepl_os_irq_lock` | `zepl_os_sync.h` | T/I | 内核 |
+| 23 | `zepl_os_irq_unlock` | `zepl_os_sync.h` | T/I | 内核 |
+| 24 | `zepl_os_msgq_init` | `zepl_os_msgq.h` | T | 内核 |
+| 25 | `zepl_os_msgq_deinit` | `zepl_os_msgq.h` | T | 内核 |
+| 26 | `zepl_os_msgq_put` | `zepl_os_msgq.h` | T | 内核 |
+| 27 | `zepl_os_msgq_put_from_isr` | `zepl_os_msgq.h` | T/I | 内核 |
+| 28 | `zepl_os_msgq_get` | `zepl_os_msgq.h` | T | 内核 |
+| 29 | `zepl_os_msgq_purge` | `zepl_os_msgq.h` | T | 内核 |
+| 30 | `zepl_os_msgq_num_used_get` | `zepl_os_msgq.h` | T/I | 内核 |
+| 31 | `zepl_os_msgq_get_attrs` | `zepl_os_msgq.h` | T/I | 内核 |
+| 32 | `zepl_os_msgq_wait_data` | `zepl_os_msgq.h` | T | 内核 |
+| 33 | `zepl_os_slab_alloc` | `zepl_os_mem.h` | T/I | 内核 |
+| 34 | `zepl_os_slab_free` | `zepl_os_mem.h` | T/I | 内核 |
+| 35 | `zepl_os_slab_num_used_get` | `zepl_os_mem.h` | T | 内核 |
+| 36 | `zepl_os_slab_num_free_get` | `zepl_os_mem.h` | T | 内核 |
+| 37 | `zepl_os_heap_alloc` | `zepl_os_mem.h` | T | 内核 |
+| 38 | `zepl_os_heap_free` | `zepl_os_mem.h` | T | 内核 |
+| 39 | `zepl_os_timer_init` | `zepl_os_timer.h` | T | 内核 |
+| 40 | `zepl_os_timer_deinit` | `zepl_os_timer.h` | T | 内核 |
+| 41 | `zepl_os_timer_start` | `zepl_os_timer.h` | T | 内核 |
+| 42 | `zepl_os_timer_stop` | `zepl_os_timer.h` | T | 内核 |
+| 43 | `zepl_os_uptime_get` | `zepl_os_time.h` | T/I | 内核 |
+| 44 | `zepl_os_uptime_get_32` | `zepl_os_time.h` | T/I | 内核 |
+| 45 | `zepl_os_deadline_calc` | `zepl_os_time.h` | T | 内核 |
+| 46 | `zepl_os_deadline_timeout` | `zepl_os_time.h` | T | 内核 |
+| 47 | `zepl_os_deadline_expired` | `zepl_os_time.h` | T | 内核 |
+| 48 | `zepl_os_cycle_get_64` | `zepl_os_time.h` | 可选 | 内核，由 `ZEPL_OS_HAS_CYCLE64` 门控 |
+| 49 | `zepl_os_hw_cycles_per_sec` | `zepl_os_time.h` | 可选 | 内核，由 `ZEPL_OS_HAS_CYCLE64` 门控 |
+| 50 | `zepl_os_busy_wait` | `zepl_os_time.h` | 可选 | 内核，由 `ZEPL_OS_HAS_BUSY_WAIT` 门控 |
+| 51 | `zepl_os_atomic_get` | `zepl_os_atomic.h` | T/I | 内核 |
+| 52 | `zepl_os_atomic_set` | `zepl_os_atomic.h` | T/I | 内核 |
+| 53 | `zepl_os_atomic_inc` | `zepl_os_atomic.h` | T/I | 内核 |
+| 54 | `zepl_os_atomic_dec` | `zepl_os_atomic.h` | T/I | 内核 |
+| 55 | `zepl_os_atomic_add` | `zepl_os_atomic.h` | T/I | 内核 |
+| 56 | `zepl_os_atomic_clear` | `zepl_os_atomic.h` | T/I | 内核 |
+| 57 | `zepl_os_atomic_cas` | `zepl_os_atomic.h` | T/I | 内核 |
+| 58 | `zepl_os_atomic_test_and_set_bit` | `zepl_os_atomic.h` | T/I | 内核 |
+| 59 | `zepl_os_atomic_clear_bit` | `zepl_os_atomic.h` | T/I | 内核 |
+| 60 | `zepl_os_is_in_isr` | `zepl_os_isr.h` | T/I | 内核 |
+| 61 | `zepl_os_get_le16` | `zepl_os_util.h` | — | 内核 |
+| 62 | `zepl_os_get_le32` | `zepl_os_util.h` | — | 内核 |
+| 63 | `zepl_os_put_le16` | `zepl_os_util.h` | — | 内核 |
+| 64 | `zepl_os_put_le32` | `zepl_os_util.h` | — | 内核 |
+| 65 | `zepl_os_workq_start` | `zepl_os_dwork.h` | T | 可选，不计入 64 |
+| 66 | `zepl_os_dwork_init` | `zepl_os_dwork.h` | T | 可选，不计入 64 |
+| 67 | `zepl_os_dwork_schedule` | `zepl_os_dwork.h` | T | 可选，不计入 64 |
+| 68 | `zepl_os_dwork_reschedule` | `zepl_os_dwork.h` | T | 可选，不计入 64 |
+| 69 | `zepl_os_dwork_cancel_sync` | `zepl_os_dwork.h` | T | 可选，不计入 64 |
+
+#### 十一步说明
+
+1. 固定内核版本与来源，并确认许可证。FreeRTOS 使用 FreeRTOS-Kernel V11.3.3，RT-Thread 使用 v5.3.0，来源是 §3.3 的官方仓库对应 tag。许可证分别是 MIT 与 Apache-2.0。移植目录保留内核自己的 SPDX，不把 Zephyr 的许可证头套到第三方内核源码上。ThreadX 暂缓，不拉取、不接入构建。
+2. 提供 port 类型头。对象类型、栈类型、超时类型、`zepl_os_thread_id_t`（FreeRTOS 为 `TaskHandle_t`，RT-Thread 为 `rt_thread_t`）和存储大小宏放在该头。`ZEPL_OS_MSGQ_STORAGE_SIZE` 必须是整型常量表达式，只计算缓冲本身；RT-Thread 要把每条消息的 `struct rt_mq_message` 指针头和对齐填充算进去。先包含 `<errno.h>`，再为缺失的负 errno 提供 `#ifndef` 兜底。FreeRTOS 把队列与互斥返回值映射成这套负 errno，RT-Thread 把 `rt_err_t` 映射到同一套。五个 `deinit` 对全零控制块必须返回 0。ThreadX 暂缓；其单条消息上限 64 字节，超过该长度时不能直接用原生队列。
+3. 实现上面 64 个内核函数。缺原生能力的放进 `src/osal/common/`，不在框架源码里补。FreeRTOS 需要公共实现兜底的是：带超时的 join、slab、初始化表、ISR 判定、bit 原子（`atomic.h` 只有字级比较并交换时用其循环实现）、延迟工作。`wait_data` 用 `xQueuePeek`，`purge` 用 `xQueueReset`。带 `_from_isr` 的函数在 port 内按 `zepl_os_is_in_isr()` 选择 `FromISR` 或 0 超时的普通 API。RT-Thread 需要兜底的是：带超时的 join、二值通知版 `wait_data`（无 peek）、初始化表（也可改用 `INIT_xxx_EXPORT`）。`deinit` 调对应 `rt_*_detach`。slab 用 `rt_mp`，原子用 `rtatomic.h`。Zephyr 保持 inline 直通，不走这套兜底。ThreadX 暂缓；它另外缺少 join、原子、ISR 判定和延迟工作。
+4. 做优先级映射并核对内核配置。框架只写逻辑优先级，数值小者优先。RT-Thread 与 Zephyr 同向，FreeRTOS 由 port 取反。FreeRTOS 至少打开 `configSUPPORT_STATIC_ALLOCATION=1`、`configUSE_MUTEXES=1`、`configUSE_TIMERS=1`，并使 `configTIMER_TASK_PRIORITY` 高于业务线程。非零超时向上取整到至少 1 tick。临界区若使用只屏蔽部分中断的接口，已知差异表要写明实际屏蔽范围（R7）。RT-Thread 使用静态 `rt_*_init`、原生优先级继承互斥，以及可恢复的 `rt_hw_interrupt_disable`。定时器走硬 ISR 还是软定时器线程，由 `RT_USING_TIMER_SOFT` 决定。堆和栈大小走各内核自己的配置，不在框架里写死。ThreadX 暂缓；其互斥默认可递归，与 OSAL 不可重入互斥不一致。
+5. 提供 port 的 Kconfig 片段，声明 `ZEPL_OS_HAS_*` 与 `ZEPL_OS_TIMER_RUNS_IN_ISR`。FreeRTOS 将该定时器宏置 0，因为回调在定时器守护任务，不是硬 ISR。RT-Thread 按 `RT_USING_TIMER_SOFT` 取值：软定时器为 0，默认时钟 ISR 为 1。`ZEPL_OS_HAS_DWORK` 只在 port 或 `src/osal/common/` 确实提供清单中 5 个延迟工作函数时为 1。FreeRTOS 没有原生延迟工作，未链入公共实现时必须为 0，此时 connectivity 模块不可选。ThreadX 暂缓，不添加它的 Kconfig 片段。
+6. 提供初始化表与 `zepl_start()`。`ZEPL_INIT_DEFINE` 在非 Zephyr port 登记到按 `prio` 升序执行的表。FreeRTOS 没有链接段自动初始化，从表在内核启动钩子里调用，再进入应用线程。RT-Thread 可以复用同一张表，也可以改为 `INIT_xxx_EXPORT`，两种只能选一种，避免同一函数执行两次。`zepl_start()` 是框架启动入口。ThreadX 暂缓，它同样没有链接段自动初始化。
+7. 接入配置生成。非 Zephyr 平台用 Kconfig 加 kconfiglib 生成 `zepl_autoconf.h`，框架继续使用现有 `CONFIG_*` 名字（D2）。FreeRTOS 另提供 `FreeRTOSConfig.h` 模板，其中的静态分配、互斥、定时器和 tick 与第 4 步一致，不另做一套默认值。RT-Thread 沿用自身 Kconfig，与 `conf/` 里已有片段对齐，不复制第二份默认值。ThreadX 的 `tx_user.h` 暂缓。
+8. 提供日志钩子。`zepl_os_log_output()` 必须能在 ISR 里调用且不阻塞。宏和级别参数保持 §4.7 的形状。FreeRTOS 没有自带日志，钩子由 port 实现。RT-Thread 只有在所选 ulog 后端于 ISR 内不阻塞时才能桥接，否则 port 自己提供不阻塞的钩子。`sys_log` 仍是独立通道。ThreadX 暂缓。
+9. 提供构建入口与工具链文件。每个 RTOS 一个 `ports/<rtos>/CMakeLists.txt`，引入内核、编译 Zeplod 库、链接测试或应用。Zephyr 的 west 路径保持不动。FreeRTOS 官方构建是 CMake，主机验证用 POSIX 与 MSVC-MinGW port。RT-Thread 官方构建是 SCons，可生成 CMake 工程，主机验证用 simulator、QEMU BSP 和 utest。ThreadX 虽有 CMake，本路线图不建立 `ports/threadx/`。
+10. 先跑一致性测试，再跑框架测试套。FreeRTOS 在 S2 复用 `tests/osal/`，并补：join 后立即重建、挂起创建再命名再启动、`wait_data`、1 ms 睡眠、相对优先级顺序、定时器线程回调里调用 `_from_isr`、五类全零 `deinit` 幂等且 `deinit` 后可再用。这些用例对应 A2、A4、A5、A7、A8。`src/osal/common/` 的二值通知队列、公共 slab 和 join 包装只在 Zephyr 测试构建里作对照，不进产品构建。任一假设不成立就停手修订本文，不进入下一阶段。RT-Thread 在 S5a 跑同一套测试，并核对 `detach`、二值通知和消息头尺寸。ThreadX 没有测试任务。
+11. 按需补板级服务，并写已知差异表。服务范围是 §4.11 的控制台、键值存储、看门狗、故障钩子和重启，到 S6 才按产品需要补齐。FreeRTOS 差异表至少包括：定时器守护任务上下文、临界区实际屏蔽深度、bit 原子的比较并交换循环，以及 S2 实测的额外 RAM（join 信号量与 `wait_data` 对象）。本文不估算该数值。RT-Thread 差异表至少包括：`rt_*_detach`、二值通知 `wait_data`、`rt_mq` 每消息头尺寸、硬/软定时器选择和 `RT_USING_TIMER_SOFT`。把 size 对比写进 `.github/workflows/ci.yml` 仍要另行核准（D8），本指南不修改 CI 文件。ThreadX 的差异只留在表 15，不排期。
+
 ## 7. 验收标准
 
 **表 16　目标到验收的追溯**
@@ -658,7 +754,7 @@ S3 收尾需要更新 `AGENTS.md` 的两条规则：第 5 节的 include 顺序�
 | 目标 | 验收条件 | 判定方式 |
 | --- | --- | --- |
 | G1 | `python scripts/check_osal_boundary.py --goal` 退出码为 0 | 脚本输出 |
-| G2 | CI（及本地矩阵）测试、sanitizer、twister、ARM 交叉构建全部通过。ARM 作业构建 nucleo_f429zi 默认应用后，用 `scripts/size_baseline.py` 取 `--size` 各项与原业务/框架目标文件函数数量（排除 `src/osal/` 新增跳板，或单列 1 个统一 `zepl_os_thread_trampoline`），与 S0 基线对比：各项变化不超过 0.5%，原目标文件函数数量不变。超出即判回归，定位原因并经 Owner 同意后才能进入下一波 | 构建与脚本退出码；基线文件 |
+| G2 | CI（及本地矩阵）测试、sanitizer、twister、ARM 交叉构建全部通过。ARM 作业构建 nucleo_f767zi 默认应用后，用 `scripts/size_baseline.py` 取 `--size` 各项与原业务/框架目标文件函数数量（排除 `src/osal/` 新增跳板，或单列 1 个统一 `zepl_os_thread_trampoline`），与 S0 基线对比：各项变化不超过 0.5%，原目标文件函数数量不变。超出即判回归，定位原因并经 Owner 同意后才能进入下一波 | 构建与脚本退出码；基线文件 |
 | G3 | S4（FreeRTOS）与 S5a（RT-Thread）完成后，`git diff --stat` 中 `src/core`、`src/data_bus`、`src/modules`、`src/services`、`src/app`、`include/zeplod` 相对 S3 结束点零改动；允许改动的只有各模块的 `CMakeLists.txt`、Kconfig 文件、`tests/CMakeLists.txt` 与 `tests/compat/` | diff 统计 |
 | G4 | 一致性测试与框架测试套在 Zephyr、FreeRTOS 与 RT-Thread 上的结果 | 测试报告 |
 | G5 | OSAL 接口清单与 §4.4 一致，无未使用的接口 | 评审清单 |
@@ -688,6 +784,7 @@ S3 收尾需要更新 `AGENTS.md` 的两条规则：第 5 节的 include 顺序�
 | D10 | 命名确认 | `zepl_os_*`、`include/zeplod/zepl_os/`、`src/osal/` | 同左 |
 | D11 | 冻结基线的保存位置 | 冻结后立即发布为受控 canonical 文档（OSAL-003） | 草稿目录被 Git 忽略，须入受控目录 |
 | D15 | 6 个没有 Kconfig 定义的 CONFIG 宏 | 边界脚本豁免并登记为存量问题 | 补定义会改变配置行为，超出 N4 |
+| D16 | G2 的 ARM 对比板 | `nucleo_f767zi` | `nucleo_f429zi` 默认应用链接失败，RAM 溢出 31892 字节（`kheap__system_heap` 0x10054，SRAM 区 0x30000）。Owner 改用 CI ARM 矩阵中已有的 `nucleo_f767zi`。该芯片 SRAM 合计 512 KB，其中 DTCM 128 KB，Zephyr 默认链接区 `sram0` 为 384 KB。不改应用默认配置，也不改 `.github/workflows/ci.yml` |
 
 ## 9. 评审记录
 
@@ -736,6 +833,7 @@ S3 收尾需要更新 `AGENTS.md` 的两条规则：第 5 节的 include 顺序�
 
 | 版本 | 日期 | 摘要 |
 | --- | --- | --- |
+| v3.6 施工修订 | 2026-12-06 | Owner 将 G2 对比板改为 `nucleo_f767zi`（D16），并补 OSAL-013 的 64+5 接口清单与 11 步移植指南初稿。冻结评审史不改写 |
 | v3.6 | 2026-12-06 | 闭环独立复审 3C/3M/3m 及差异复审 2 项解除条件（`sys_memory.c` 连续锁序与全零 `deinit` 幂等），确认通过并冻结 |
 | v3.5 | 2026-12-06 | 闭环外部评审 3C/5M/2m，落定 FreeRTOS + RT-Thread 路线图、ThreadX 暂缓 |
 | v3.4 | 2026-12-06 | 为外部评审补充评审须知，保留原型脚本并订正计数；待外部评审与冻结 |
@@ -747,7 +845,7 @@ S3 收尾需要更新 `AGENTS.md` 的两条规则：第 5 节的 include 顺序�
 
 ## 12. 给外部评审者的说明
 
-本节保留作为历史外部评审基线说明（原面向 v3.4 起草；当前最新已修订至 v3.6）。评审对象路径 `docs/superpowers/specs/2026-12-06-OSAL-cross-platform-design.md`；代码基线是分支 `feature/osal` 上的 main@c033b72，本稿没有改动任何 C/H、构建或测试文件。设计草稿所在目录 `docs/superpowers/` 被 Git 忽略；本文件是该冻结稿（sha256 前 12 位 `42976a6dad7d`）的受控发布副本。
+本节保留作为历史外部评审基线说明（原面向 v3.4 起草；当前最新已修订至 v3.6）。评审对象路径 `docs/superpowers/specs/2026-12-06-OSAL-cross-platform-design.md`；代码基线是分支 `feature/osal` 上的 main@c033b72，本稿没有改动任何 C/H、构建或测试文件。设计草稿所在目录 `docs/superpowers/` 被 Git 忽略；本文件最初是该冻结稿（sha256 前 12 位 `42976a6dad7d`）的受控发布副本。2026-12-06 的施工修订只改 G2 板型并补移植指南初稿，不改写本节的评审史。
 
 ### 12.1 证据的可信度分级
 

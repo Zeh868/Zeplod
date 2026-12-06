@@ -6,11 +6,12 @@
 用法（在仓库根目录执行）::
 
     python scripts/size_baseline.py --self-test
-    python scripts/size_baseline.py --record --board nucleo_f429zi --build-dir build_size_nucleo_f429zi
-    python scripts/size_baseline.py --compare --board nucleo_f429zi --build-dir build_size_nucleo_f429zi
+    python scripts/size_baseline.py --record --board nucleo_f767zi --build-dir build_size_nucleo_f767zi
+    python scripts/size_baseline.py --compare --board nucleo_f767zi --build-dir build_size_nucleo_f767zi
     python scripts/size_baseline.py --check-complete
 
-``--record`` 合并进 ``scripts/size_baseline.json``。G2 对比板是 ``nucleo_f429zi``。
+``--record`` 合并进 ``scripts/size_baseline.json``。G2 对比板是 ``nucleo_f767zi``
+（512 KB SRAM，默认配置可编过）。``nucleo_f429zi`` 默认应用 SRAM 不足，不再作为对比板。
 text/data/bss/dec 取自工具链 ``size`` 对 ``zephyr.elf`` 的输出（Zephyr 4.4 已去掉
 ninja ``size`` 目标），相对基线变化不得超过 0.5%。
 原业务/框架目标文件的函数符号数必须相同；``src/osal/`` 下的对象（含
@@ -28,8 +29,8 @@ import sys
 from pathlib import Path
 
 SIZE_ITEMS = ("text", "data", "bss", "dec")
-REQUIRED_BOARDS = ("native_sim", "qemu_riscv32", "nucleo_f429zi")
-G2_BOARD = "nucleo_f429zi"
+REQUIRED_BOARDS = ("native_sim", "qemu_riscv32", "nucleo_f767zi")
+G2_BOARD = "nucleo_f767zi"
 DEFAULT_BASELINE = Path("scripts/size_baseline.json")
 # 0.5% = 5/1000，用整数比较避免浮点边界误差。
 RATIO_NUM = 5
@@ -327,7 +328,7 @@ def cmd_record(root: Path, path: Path, board: str, build_dir: Path) -> int:
 
 
 def cmd_compare(root: Path, path: Path, board: str, build_dir: Path) -> int:
-    """按 G2 规则对比一块板。只有 nucleo_f429zi 是阶段门禁。"""
+    """按 G2 规则对比一块板。只有 nucleo_f767zi 是阶段门禁。"""
     if not path.is_file():
         print(f"baseline not found: {path.name}")
         return 2
@@ -414,6 +415,7 @@ def self_test() -> int:
     check(within_size_ratio(0, 0), "zero stays zero")
     check(not within_size_ratio(0, 1), "zero cannot grow")
     check(RATIO_NUM * 2 == 10 and RATIO_DEN == 1000, "ratio is 0.5 percent")
+    check(G2_BOARD == "nucleo_f767zi" and G2_BOARD in REQUIRED_BOARDS, "g2 board")
 
     if failures:
         print(f"self-test failed: {len(failures)}")
@@ -430,7 +432,7 @@ def build_parser() -> argparse.ArgumentParser:
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--record", action="store_true", help="collect one board into the baseline")
     mode.add_argument("--compare", action="store_true", help="compare one board against the baseline")
-    mode.add_argument("--check-complete", action="store_true", help="require native_sim, qemu_riscv32, and nucleo_f429zi")
+    mode.add_argument("--check-complete", action="store_true", help="require native_sim, qemu_riscv32, and nucleo_f767zi")
     mode.add_argument("--self-test", action="store_true", help="run parser checks without a toolchain")
     parser.add_argument("--board", choices=REQUIRED_BOARDS, help="board name")
     parser.add_argument("--build-dir", type=Path, help="existing west build directory")

@@ -1,6 +1,6 @@
 > Language: **English** | [中文](../../zh-CN/20-架构设计/28-OSAL跨平台适配设计.md)
 
-> Controlled publication of frozen baseline v3.6. Source sha256 prefix `42976a6dad7d`. The technical body matches that source. The Chinese publication changes only the sentence that points at this controlled copy instead of the gitignored draft directory.
+> Controlled publication of frozen baseline v3.6. Source sha256 prefix `42976a6dad7d`. That hash names the draft at freeze time. The 2026-12-06 Owner amendment in this controlled copy changes the G2 ARM board to `nucleo_f767zi` and adds the 64-plus-5 interface list plus the 11-step porting-guide draft (OSAL-013). Application defaults and CI are unchanged.
 
 # OSAL cross-RTOS adaptation design (v3.6)
 
@@ -18,7 +18,7 @@ This design removes Zephyr from the framework source so more than one RTOS can s
 3. The recommended shape is one `zepl_os_*` API and one port per RTOS. The Zephyr port is type aliases plus inline passthrough. It adds no call overhead. Public headers keep their Zephyr ABI and source compatibility.
 4. Stages are S0 guardrails and baseline, S1 OSAL and the Zephyr port, S2 a FreeRTOS OSAL slice, S3 framework migration, S4 the framework on FreeRTOS, and S5a the full framework on RT-Thread with a G3 re-check. S5b (CMSIS-RTX5, NuttX, ThreadX) and S6 (platform services) are on demand. S0 through S4 and S5a are in this roadmap. The abstraction is measured on FreeRTOS in S2 before the large migration in S3.
 
-Owner decisions are in section 8. The roadmap (FreeRTOS in S2/S4, RT-Thread in S5a, ThreadX deferred) and D2 through D15 are settled. A real edit of `.github/workflows/ci.yml` under D8 still needs a separate approval before CI is changed.
+Owner decisions are in section 8. The roadmap (FreeRTOS in S2/S4, RT-Thread in S5a, ThreadX deferred) and D2 through D16 are settled. A real edit of `.github/workflows/ci.yml` under D8 still needs a separate approval before CI is changed.
 
 ## 1. Goals, non-goals, and constraints
 
@@ -543,7 +543,7 @@ Turn "how much coupling, and where" into numbers a script can check, and put the
 | ID | Work | Deliverable |
 | --- | --- | --- |
 | OSAL-001 | Boundary script | `scripts/check_osal_boundary.py` and a baseline file. `--ratchet` may only shrink counts. `--goal` requires the neutral set to be zero. `--audit` requires every distinct hit to have a mapping (OSAL name, hook, or exception) or it fails. Rules and exemptions are below |
-| OSAL-002 | Size baseline | `scripts/size_baseline.py` records each `--size` field and the function count after a build. The snapshot covers `native_sim`, `qemu_riscv32`, and `nucleo_f429zi`. The G2 comparison uses the `nucleo_f429zi` default application |
+| OSAL-002 | Size baseline | `scripts/size_baseline.py` records each `--size` field and the function count after a build. The snapshot covers `native_sim`, `qemu_riscv32`, and `nucleo_f767zi`. The G2 comparison uses the `nucleo_f767zi` default application. Chip SRAM totals 512 KB (128 KB DTCM plus the 384 KB default sram0 link region). The default application configuration builds |
 | OSAL-003 | Publish the frozen baseline | Publish this design as the paired Chinese and English architecture documents numbered 28. Register the document index, the code-to-doc map, and `BILINGUAL_MAPPING` |
 
 The boundary script uses nine rule classes. `--ratchet` counts raw text, including hits in comments. `--goal` strips comments and string literals first, otherwise a comment such as `CONFIG_APPLICATION_INIT` makes the goal unreachable. The baseline is recorded per file and per class. A false hit only inflates the count. It does not hide a real hit.
@@ -571,7 +571,7 @@ Stand up the interface and the conformance tests. Framework code does not change
 | OSAL-010 | Public headers | Every header in section 4.4, with Chinese Doxygen, including `zepl_os_thread_id_t`, `deinit`, `ZEPL_OS_TIMER_RUNS_IN_ISR`, and the standard errno fallbacks |
 | OSAL-011 | Zephyr port and build hookup | `src/osal/`, `ZEPL_OS_PORT` selection (default `zephyr`), and registration in the root CMake and Kconfig |
 | OSAL-012 | Conformance tests | `tests/osal/`, at least one contract test per primitive, passing on Zephyr. Also add `tests/compat/zepl_test.h` so new tests do not include a Zephyr header directly |
-| OSAL-013 | First porting guide | Fill the interface list and the porting-guide chapter into the document created by OSAL-003, in step with the code |
+| OSAL-013 | First porting guide | The 64-plus-5 interface list and the 11-step draft are in "Porting guide draft" below. FreeRTOS and RT-Thread cover configuration and differences. ThreadX is marked deferred only |
 
 Done when `native_sim`, `qemu_riscv32`, and the ARM cross-build all pass, conformance tests pass, Doxygen adds no warnings, and the boundary baseline is unchanged.
 
@@ -600,7 +600,7 @@ Clear the neutral set while Zephyr behavior stays the same. Six waves. Each wave
 | 2e | Public headers and configuration | Remove Zephyr headers from `include/zeplod/**` (including three `k_tid_t` at `sys_watchdog.h:154,161,168` and three `struct k_thread*` at `ipc_service.h:135,162,178`, replaced by `zepl_os_thread_id_t`). `app_config.h` goes through `zepl_os_cfg.h`. Split the six mixed files (`WDT_OPT_NONE` at `sys_watchdog.c:39-41` moves with the hardware path into `sys_watchdog_zephyr.c`). Register the whitelist per file. Remove the unused `<zephyr/logging/log_ctrl.h>` at `sys_log.c:19` |
 | 2f | Test migration | `tests/` uses OSAL names and `zepl_test.h`. Rewrite `tests/ztest_sync.h` on OSAL. Four simulated-ISR tests: `test_event_priority.c:87` calls `event_queue_enqueue_isr`, `:643,703` use periodic mode, `test_data_bus.c:193,992` keeps `data_bus_publish` when `ZEPL_OS_TIMER_RUNS_IN_ISR == 1` and calls internal `data_bus_publish_isr_internal` from `data_bus_channel.h` when it is 0. `test_event_sticky.c:446` uses `event_publish_from_isr` |
 
-Each wave is done when the CI (or the local equivalent) `native_sim` matrix is green, asan/ubsan, twister, and the ARM cross-build are green, document gates and `git diff --check` pass, that wave's boundary classes are zero, and `--size` plus function count of the default app on `nucleo_f429zi` stay inside the G2 threshold.
+Each wave is done when the CI (or the local equivalent) `native_sim` matrix is green, asan/ubsan, twister, and the ARM cross-build are green, document gates and `git diff --check` pass, that wave's boundary classes are zero, and `--size` plus function count of the default app on `nucleo_f767zi` stay inside the G2 threshold.
 
 S3 as a whole is done when `python scripts/check_osal_boundary.py --goal` exits 0, Doxygen adds no warnings, and the full `qemu_riscv32` matrix has been run once on local Windows with evidence kept (D14).
 
@@ -641,7 +641,7 @@ On demand. For an RTOS that is already connected (FreeRTOS or RT-Thread), fill i
 
 ### Porting checklist
 
-Adapting a new RTOS is 11 steps. This is also the skeleton of the porting guide.
+Adapting a new RTOS is 11 steps. The skeleton is below. The OSAL-013 porting-guide draft follows it.
 
 1. Pin the kernel version and origin, and confirm the license.
 2. Provide the port type header: object types (including `zepl_os_thread_id_t`), stack type, timeout type, storage-size macros (including the RT-Thread message-header overhead), and the standard errno fallback.
@@ -655,6 +655,102 @@ Adapting a new RTOS is 11 steps. This is also the skeleton of the porting guide.
 10. Pass conformance tests, then the framework suite.
 11. Add board services as needed (console, key-value store, watchdog, fault hook, reboot), write that RTOS's known-difference table, and connect CI as needed.
 
+### Porting guide draft
+
+This is the OSAL-013 draft. It turns the 11 steps above into instructions that can be carried out. The RTOSes to implement are FreeRTOS (S2 and S4) and RT-Thread (S5a). ThreadX stays deferred and is not scheduled: each step only notes the difference. There is no implementation procedure and no `ports/threadx/` directory.
+
+Versions and licenses follow table 4 in section 3.1: FreeRTOS-Kernel V11.3.3 (MIT) and RT-Thread v5.3.0 (Apache-2.0). Use only those official tags. ThreadX 6.5.2 (MIT) is a note only.
+
+#### Interface list
+
+The table below lists every function in tables 5 through 11 of section 4.4. The first 64 are kernel functions. The last 5 are optional delayable work and are not part of the 64. Macros for stacks, static objects, configuration, logging, asserts, and utilities stay in tables 5 through 10 and are not counted again.
+
+| No. | Function | Header | Context | Group |
+| --- | --- | --- | --- | --- |
+| 1 | `zepl_os_thread_create` | `zepl_os_thread.h` | T | kernel |
+| 2 | `zepl_os_thread_start` | `zepl_os_thread.h` | T | kernel |
+| 3 | `zepl_os_thread_join` | `zepl_os_thread.h` | T | kernel |
+| 4 | `zepl_os_thread_deinit` | `zepl_os_thread.h` | T | kernel |
+| 5 | `zepl_os_thread_get_id` | `zepl_os_thread.h` | T | kernel |
+| 6 | `zepl_os_thread_self` | `zepl_os_thread.h` | T | kernel |
+| 7 | `zepl_os_thread_set_name` | `zepl_os_thread.h` | T | kernel |
+| 8 | `zepl_os_thread_yield` | `zepl_os_thread.h` | T | kernel |
+| 9 | `zepl_os_thread_sleep` | `zepl_os_thread.h` | T | kernel |
+| 10 | `zepl_os_mutex_init` | `zepl_os_sync.h` | T | kernel |
+| 11 | `zepl_os_mutex_deinit` | `zepl_os_sync.h` | T | kernel |
+| 12 | `zepl_os_mutex_lock` | `zepl_os_sync.h` | T | kernel |
+| 13 | `zepl_os_mutex_unlock` | `zepl_os_sync.h` | T | kernel |
+| 14 | `zepl_os_sem_init` | `zepl_os_sync.h` | T | kernel |
+| 15 | `zepl_os_sem_deinit` | `zepl_os_sync.h` | T | kernel |
+| 16 | `zepl_os_sem_give` | `zepl_os_sync.h` | T | kernel |
+| 17 | `zepl_os_sem_give_from_isr` | `zepl_os_sync.h` | T/I | kernel |
+| 18 | `zepl_os_sem_take` | `zepl_os_sync.h` | T | kernel |
+| 19 | `zepl_os_sem_reset` | `zepl_os_sync.h` | T | kernel |
+| 20 | `zepl_os_spin_lock` | `zepl_os_sync.h` | T/I | kernel |
+| 21 | `zepl_os_spin_unlock` | `zepl_os_sync.h` | T/I | kernel |
+| 22 | `zepl_os_irq_lock` | `zepl_os_sync.h` | T/I | kernel |
+| 23 | `zepl_os_irq_unlock` | `zepl_os_sync.h` | T/I | kernel |
+| 24 | `zepl_os_msgq_init` | `zepl_os_msgq.h` | T | kernel |
+| 25 | `zepl_os_msgq_deinit` | `zepl_os_msgq.h` | T | kernel |
+| 26 | `zepl_os_msgq_put` | `zepl_os_msgq.h` | T | kernel |
+| 27 | `zepl_os_msgq_put_from_isr` | `zepl_os_msgq.h` | T/I | kernel |
+| 28 | `zepl_os_msgq_get` | `zepl_os_msgq.h` | T | kernel |
+| 29 | `zepl_os_msgq_purge` | `zepl_os_msgq.h` | T | kernel |
+| 30 | `zepl_os_msgq_num_used_get` | `zepl_os_msgq.h` | T/I | kernel |
+| 31 | `zepl_os_msgq_get_attrs` | `zepl_os_msgq.h` | T/I | kernel |
+| 32 | `zepl_os_msgq_wait_data` | `zepl_os_msgq.h` | T | kernel |
+| 33 | `zepl_os_slab_alloc` | `zepl_os_mem.h` | T/I | kernel |
+| 34 | `zepl_os_slab_free` | `zepl_os_mem.h` | T/I | kernel |
+| 35 | `zepl_os_slab_num_used_get` | `zepl_os_mem.h` | T | kernel |
+| 36 | `zepl_os_slab_num_free_get` | `zepl_os_mem.h` | T | kernel |
+| 37 | `zepl_os_heap_alloc` | `zepl_os_mem.h` | T | kernel |
+| 38 | `zepl_os_heap_free` | `zepl_os_mem.h` | T | kernel |
+| 39 | `zepl_os_timer_init` | `zepl_os_timer.h` | T | kernel |
+| 40 | `zepl_os_timer_deinit` | `zepl_os_timer.h` | T | kernel |
+| 41 | `zepl_os_timer_start` | `zepl_os_timer.h` | T | kernel |
+| 42 | `zepl_os_timer_stop` | `zepl_os_timer.h` | T | kernel |
+| 43 | `zepl_os_uptime_get` | `zepl_os_time.h` | T/I | kernel |
+| 44 | `zepl_os_uptime_get_32` | `zepl_os_time.h` | T/I | kernel |
+| 45 | `zepl_os_deadline_calc` | `zepl_os_time.h` | T | kernel |
+| 46 | `zepl_os_deadline_timeout` | `zepl_os_time.h` | T | kernel |
+| 47 | `zepl_os_deadline_expired` | `zepl_os_time.h` | T | kernel |
+| 48 | `zepl_os_cycle_get_64` | `zepl_os_time.h` | optional | kernel, gated by `ZEPL_OS_HAS_CYCLE64` |
+| 49 | `zepl_os_hw_cycles_per_sec` | `zepl_os_time.h` | optional | kernel, gated by `ZEPL_OS_HAS_CYCLE64` |
+| 50 | `zepl_os_busy_wait` | `zepl_os_time.h` | optional | kernel, gated by `ZEPL_OS_HAS_BUSY_WAIT` |
+| 51 | `zepl_os_atomic_get` | `zepl_os_atomic.h` | T/I | kernel |
+| 52 | `zepl_os_atomic_set` | `zepl_os_atomic.h` | T/I | kernel |
+| 53 | `zepl_os_atomic_inc` | `zepl_os_atomic.h` | T/I | kernel |
+| 54 | `zepl_os_atomic_dec` | `zepl_os_atomic.h` | T/I | kernel |
+| 55 | `zepl_os_atomic_add` | `zepl_os_atomic.h` | T/I | kernel |
+| 56 | `zepl_os_atomic_clear` | `zepl_os_atomic.h` | T/I | kernel |
+| 57 | `zepl_os_atomic_cas` | `zepl_os_atomic.h` | T/I | kernel |
+| 58 | `zepl_os_atomic_test_and_set_bit` | `zepl_os_atomic.h` | T/I | kernel |
+| 59 | `zepl_os_atomic_clear_bit` | `zepl_os_atomic.h` | T/I | kernel |
+| 60 | `zepl_os_is_in_isr` | `zepl_os_isr.h` | T/I | kernel |
+| 61 | `zepl_os_get_le16` | `zepl_os_util.h` | - | kernel |
+| 62 | `zepl_os_get_le32` | `zepl_os_util.h` | - | kernel |
+| 63 | `zepl_os_put_le16` | `zepl_os_util.h` | - | kernel |
+| 64 | `zepl_os_put_le32` | `zepl_os_util.h` | - | kernel |
+| 65 | `zepl_os_workq_start` | `zepl_os_dwork.h` | T | optional, not in the 64 |
+| 66 | `zepl_os_dwork_init` | `zepl_os_dwork.h` | T | optional, not in the 64 |
+| 67 | `zepl_os_dwork_schedule` | `zepl_os_dwork.h` | T | optional, not in the 64 |
+| 68 | `zepl_os_dwork_reschedule` | `zepl_os_dwork.h` | T | optional, not in the 64 |
+| 69 | `zepl_os_dwork_cancel_sync` | `zepl_os_dwork.h` | T | optional, not in the 64 |
+
+#### The 11 steps
+
+1. Pin the kernel version, origin, and license. FreeRTOS uses FreeRTOS-Kernel V11.3.3. RT-Thread uses v5.3.0. The source is the official tag named in section 3.3. The licenses are MIT and Apache-2.0. Keep the kernel's own SPDX in the port tree. Do not put a Zephyr license header on third-party kernel sources. ThreadX is deferred: do not fetch it and do not add it to the build.
+2. Provide the port type header. Object types, the stack type, the timeout type, `zepl_os_thread_id_t` (FreeRTOS `TaskHandle_t`, RT-Thread `rt_thread_t`), and the storage-size macros live there. `ZEPL_OS_MSGQ_STORAGE_SIZE` must be an integer constant expression and sizes only the buffer. On RT-Thread it includes the per-message `struct rt_mq_message` pointer header and alignment padding. Include `<errno.h>` first, then provide `#ifndef` numeric fallbacks for missing negative errnos. The FreeRTOS port maps queue and mutex status onto that set. The RT-Thread port maps `rt_err_t` onto the same set. All five `deinit` functions return 0 for an all-zero control block. ThreadX is deferred. Its per-message limit is 64 bytes, so a longer message cannot use the native queue directly.
+3. Implement the 64 kernel functions above. Missing native features go in `src/osal/common/`, not in framework sources. FreeRTOS needs a shared fallback for timed join, slab, the init table, the ISR check, bit atomics (a compare-and-swap loop when `atomic.h` has only a word operation), and delayable work. `wait_data` uses `xQueuePeek`. `purge` uses `xQueueReset`. A `_from_isr` function selects the `FromISR` API or the ordinary API with a zero timeout according to `zepl_os_is_in_isr()`. RT-Thread needs a shared fallback for timed join, binary-notify `wait_data` (no peek), and the init table (or `INIT_xxx_EXPORT`). `deinit` calls the matching `rt_*_detach`. The slab uses `rt_mp`. Atomics use `rtatomic.h`. The Zephyr port stays an inline passthrough and does not use these fallbacks. ThreadX is deferred. It also lacks join, atomics, an ISR check, and delayable work.
+4. Map priorities and check kernel configuration. The framework writes only a logical priority. A smaller number is higher. RT-Thread matches Zephyr. The FreeRTOS port inverts the value. FreeRTOS requires `configSUPPORT_STATIC_ALLOCATION=1`, `configUSE_MUTEXES=1`, and `configUSE_TIMERS=1`, and `configTIMER_TASK_PRIORITY` above business threads. A non-zero timeout rounds up to at least one tick. If the critical section masks only some interrupts, the known-difference table states the real mask (R7). RT-Thread uses static `rt_*_init`, a native priority-inheritance mutex, and restorable `rt_hw_interrupt_disable`. `RT_USING_TIMER_SOFT` chooses a hard clock ISR or a soft-timer thread. Heap and stack sizes stay in each kernel's own configuration. ThreadX is deferred. Its mutex is recursive by default, which does not match the non-recursive OSAL mutex.
+5. Provide the port Kconfig fragment. Declare `ZEPL_OS_HAS_*` and `ZEPL_OS_TIMER_RUNS_IN_ISR`. FreeRTOS sets the timer macro to 0 because the callback runs on the timer daemon task, not in a hard ISR. RT-Thread follows `RT_USING_TIMER_SOFT`: 0 for the soft timer, 1 for the default clock ISR. `ZEPL_OS_HAS_DWORK` is 1 only when the port or `src/osal/common/` actually provides the five delayable-work functions in the list. FreeRTOS has no native delayable work. Without the shared implementation the macro is 0, and the connectivity module cannot be selected. ThreadX is deferred and gets no Kconfig fragment.
+6. Provide the init table and `zepl_start()`. Off Zephyr, `ZEPL_INIT_DEFINE` registers a table executed in ascending `prio`. FreeRTOS has no linker-section init. The port calls the table from the kernel start hook, then enters the application thread. RT-Thread may reuse that table or use `INIT_xxx_EXPORT`, but not both, so one function does not run twice. `zepl_start()` is the framework boot entry. ThreadX is deferred and also has no linker-section init.
+7. Connect configuration generation. Off Zephyr, Kconfig plus kconfiglib emits `zepl_autoconf.h`. Framework code keeps the existing `CONFIG_*` names (D2). FreeRTOS also gets a `FreeRTOSConfig.h` template whose static allocation, mutex, timer, and tick settings match step 4. Do not invent a second set of defaults. RT-Thread keeps its own Kconfig and lines it up with the fragments already in `conf/`. ThreadX `tx_user.h` is deferred.
+8. Provide the log hook. `zepl_os_log_output()` must be callable from an ISR and must not block. Macros and level arguments keep the shape in section 4.7. FreeRTOS has no built-in logger, so the port supplies the hook. RT-Thread may bridge to ulog only when the chosen backend does not block in an ISR. Otherwise the port supplies its own non-blocking hook. `sys_log` stays a separate channel. ThreadX is deferred.
+9. Provide the build entry and the toolchain file. Each RTOS has `ports/<rtos>/CMakeLists.txt`, which brings in the kernel, builds the Zeplod library, and links a test or the application. The Zephyr west path stays as it is. The official FreeRTOS build is CMake. Host checks use the POSIX and MSVC-MinGW ports. The official RT-Thread build is SCons and can emit a CMake project. Host checks use the simulator, a QEMU BSP, and utest. ThreadX has CMake, but this roadmap does not add `ports/threadx/`.
+10. Pass conformance tests, then the framework suite. In S2, FreeRTOS reuses `tests/osal/` and adds: recreate immediately after join, create suspended then set the name then start, `wait_data`, a 1 ms sleep, relative priority order, `_from_isr` from a timer-thread callback, and all five all-zero `deinit` functions as safe no-ops that can be reused after `deinit`. Those cases cover A2, A4, A5, A7, and A8. The `src/osal/common/` binary-notify queue, shared slab, and join wrapper are compiled only in the Zephyr test build, not in the product build. If any assumption fails, stop and revise this document. Do not enter the next stage. S5a runs the same suite on RT-Thread and checks `detach`, binary notify, and the message-header size. ThreadX has no test task.
+11. Add board services as needed, and write the known-difference table. The services are the section 4.11 console, key-value store, watchdog, fault hook, and reboot. They are filled in at S6 when a product needs them. The FreeRTOS table covers at least the timer-daemon context, the real critical-section mask, the bit-atomic compare-and-swap loop, and the extra RAM measured in S2 (the join semaphore and the `wait_data` object). This draft does not estimate that RAM. The RT-Thread table covers at least `rt_*_detach`, binary-notify `wait_data`, the `rt_mq` per-message header, the hard versus soft timer choice, and `RT_USING_TIMER_SOFT`. Putting the size comparison into `.github/workflows/ci.yml` still needs a separate approval (D8). This guide does not edit CI. The ThreadX differences stay in table 15 and are not scheduled.
+
 ## 7. Acceptance
 
 **Table 16. Goals to acceptance**
@@ -662,7 +758,7 @@ Adapting a new RTOS is 11 steps. This is also the skeleton of the porting guide.
 | Goal | Acceptance | How to judge |
 | --- | --- | --- |
 | G1 | `python scripts/check_osal_boundary.py --goal` exits 0 | Script output |
-| G2 | CI (and the local matrix) tests, sanitizers, twister, and the ARM cross-build all pass. The ARM job builds the `nucleo_f429zi` default app, then `scripts/size_baseline.py` takes each `--size` field and the function-symbol count of the original business and framework objects (exclude new trampolines under `src/osal/`, or list the single `zepl_os_thread_trampoline` separately) and compares them with the S0 baseline. Each size field may change by at most 0.5 percent. The original object-file function count stays the same. Anything beyond that is a regression. Find the cause and get Owner agreement before the next wave | Build and script exit codes, plus the baseline file |
+| G2 | CI (and the local matrix) tests, sanitizers, twister, and the ARM cross-build all pass. The ARM job builds the `nucleo_f767zi` default app, then `scripts/size_baseline.py` takes each `--size` field and the function-symbol count of the original business and framework objects (exclude new trampolines under `src/osal/`, or list the single `zepl_os_thread_trampoline` separately) and compares them with the S0 baseline. Each size field may change by at most 0.5 percent. The original object-file function count stays the same. Anything beyond that is a regression. Find the cause and get Owner agreement before the next wave | Build and script exit codes, plus the baseline file |
 | G3 | After S4 (FreeRTOS) and S5a (RT-Thread), `git diff --stat` shows zero changes in `src/core`, `src/data_bus`, `src/modules`, `src/services`, `src/app`, and `include/zeplod` relative to the end of S3. Allowed changes are each module's `CMakeLists.txt`, Kconfig files, `tests/CMakeLists.txt`, and `tests/compat/` | Diff statistics |
 | G4 | Conformance tests and the framework suite on Zephyr, FreeRTOS, and RT-Thread | Test reports |
 | G5 | The OSAL interface list matches section 4.4, with no unused interface | Review checklist |
@@ -692,6 +788,7 @@ The following decisions follow Owner direction and the recommended default. They
 | D10 | Names | `zepl_os_*`, `include/zeplod/zepl_os/`, `src/osal/` | As stated |
 | D11 | Where the frozen baseline lives | Publish it immediately as this controlled canonical document (OSAL-003) | The draft directory is gitignored and must enter a controlled directory |
 | D15 | Six `CONFIG` macros with no Kconfig definition | The boundary script exempts them and records them as existing issues | Defining them would change configuration behavior and is outside N4 |
+| D16 | G2 ARM comparison board | `nucleo_f767zi` | The `nucleo_f429zi` default application failed to link. RAM overflowed by 31892 bytes (`kheap__system_heap` 0x10054, SRAM region 0x30000). The Owner switched to `nucleo_f767zi`, which is already in the CI ARM matrix. Chip SRAM totals 512 KB: 128 KB DTCM plus the 384 KB default Zephyr `sram0` link region. Application defaults stay unchanged, and `.github/workflows/ci.yml` is not edited |
 
 ## 9. Review record
 
@@ -739,6 +836,7 @@ Round numbers in this table are unrelated to risk IDs R1 through R16 in section 
 
 | Version | Date | Summary |
 | --- | --- | --- |
+| v3.6 implementation amendment | 2026-12-06 | The Owner changed the G2 board to `nucleo_f767zi` (D16) and added the OSAL-013 64-plus-5 interface list and the 11-step porting-guide draft. The freeze review history is unchanged |
 | v3.6 | 2026-12-06 | Closed the independent re-review 3C/3M/3m and the two difference-review release conditions (contiguous lock order in `sys_memory.c`, and all-zero `deinit` as a safe no-op). Accepted and frozen |
 | v3.5 | 2026-12-06 | Closed the external review 3C/5M/2m. Settled the FreeRTOS plus RT-Thread roadmap. ThreadX deferred |
 | v3.4 | 2026-12-06 | Added reviewer notes for the external review, kept the prototype, and corrected counts. Waiting for external review and freeze |
@@ -750,7 +848,7 @@ Round numbers in this table are unrelated to risk IDs R1 through R16 in section 
 
 ## 12. Notes kept from the external review
 
-This section stays as the historical external-review baseline (originally drafted for v3.4; the text is now v3.6). The review target path was `docs/superpowers/specs/2026-12-06-OSAL-cross-platform-design.md`. The code baseline is main@c033b72 on branch `feature/osal`. That draft changed no C/H, build, or test file. The draft directory `docs/superpowers/` is gitignored. This file is the controlled publication of that frozen draft (sha256 prefix `42976a6dad7d`).
+This section stays as the historical external-review baseline (originally drafted for v3.4; the text is now v3.6). The review target path was `docs/superpowers/specs/2026-12-06-OSAL-cross-platform-design.md`. The code baseline is main@c033b72 on branch `feature/osal`. That draft changed no C/H, build, or test file. The draft directory `docs/superpowers/` is gitignored. This file started as the controlled publication of that frozen draft (sha256 prefix `42976a6dad7d`). The 2026-12-06 implementation amendment changes only the G2 board and adds the porting-guide draft. It does not rewrite the review history in this section.
 
 ### 12.1 How strong the evidence is
 
