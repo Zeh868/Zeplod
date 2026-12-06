@@ -147,7 +147,10 @@ Modes: `test`, `san`, `twister`, `all`
 ```bash
 python scripts/check_encoding.py
 python scripts/check_script_docs.py
+python scripts/check_osal_boundary.py --ratchet
 ```
+
+`check_osal_boundary.py` checks the OSAL neutral set. `--ratchet` forbids new hits against `scripts/osal_boundary_baseline.json`, `--goal` requires zero hits after comments and strings are removed, and `--audit` requires every distinct symbol to be registered. `--self-test` checks the rules without reading the tree.
 
 ## 4. Platform Notes
 

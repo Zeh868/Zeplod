@@ -41,6 +41,7 @@ BILINGUAL_MAPPING: dict[str, str] = {
     "20-架构设计/23-框架核心技术实现细节.md": "20-architecture/23-framework-internals.md",
     "20-架构设计/26-稳定性与可维护性优化建议.md": "20-architecture/26-stability-maintainability.md",
     "20-架构设计/27-核心架构重构路线图.md": "20-architecture/27-architecture-roadmap.md",
+    "20-架构设计/28-OSAL跨平台适配设计.md": "20-architecture/28-osal-cross-platform-design.md",
     "30-核心模块/31-事件系统详细使用说明.md": "30-core-modules/31-event-system-guide.md",
     "30-核心模块/32-模块系统详细使用说明.md": "30-core-modules/32-module-system-guide.md",
     "30-核心模块/33-线程IPC服务使用说明.md": "30-core-modules/33-thread-ipc-service-guide.md",
