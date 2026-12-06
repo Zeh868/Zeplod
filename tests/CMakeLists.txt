@@ -39,6 +39,7 @@ set(APP_SRC_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../src)
 # =============================================================================
 # 核心源码（始终包含）
 # =============================================================================
+add_subdirectory(${APP_SRC_DIR}/osal ${CMAKE_CURRENT_BINARY_DIR}/osal)
 add_subdirectory(${APP_SRC_DIR}/core ${CMAKE_CURRENT_BINARY_DIR}/core)
 add_subdirectory(${APP_SRC_DIR}/services ${CMAKE_CURRENT_BINARY_DIR}/services)
 add_subdirectory(${APP_SRC_DIR}/modules ${CMAKE_CURRENT_BINARY_DIR}/modules)
@@ -47,6 +48,7 @@ add_subdirectory(${APP_SRC_DIR}/modules ${CMAKE_CURRENT_BINARY_DIR}/modules)
 # 核心测试（始终包含）
 # =============================================================================
 target_sources(app PRIVATE
+	osal/test_osal_conformance.c
 	test_event_system.c
 	test_event_system_compat.c
 	test_event_queue.c
@@ -258,6 +260,7 @@ endif()
 # 包含路径
 # =============================================================================
 target_include_directories(app PRIVATE
+	${CMAKE_CURRENT_SOURCE_DIR}/compat
 	${CMAKE_CURRENT_SOURCE_DIR}/../include
 	${APP_SRC_DIR}/core
 	${APP_SRC_DIR}/modules
