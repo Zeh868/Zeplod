@@ -1,0 +1,45 @@
+{
+  "boards": {
+    "native_sim": {
+      "build_dir": "build_size_native_sim",
+      "framework_function_symbols": 526,
+      "framework_objects": 42,
+      "git_dirty": true,
+      "git_head": "c033b7260ab3bf3a0a83dd039484a899cffe538d",
+      "nm_tool": "nm",
+      "osal_function_symbols": 0,
+      "osal_objects": 0,
+      "size": {
+        "bss": 227310,
+        "data": 720,
+        "dec": 376186,
+        "text": 148156
+      },
+      "status": "collected",
+      "trampoline_symbols": 0,
+      "zephyr_version": "4.4.2 (v4.4.2)"
+    },
+    "qemu_riscv32": {
+      "build_dir": "build_size_qemu_riscv32",
+      "framework_function_symbols": 524,
+      "framework_objects": 42,
+      "git_dirty": true,
+      "git_head": "c033b7260ab3bf3a0a83dd039484a899cffe538d",
+      "nm_tool": "riscv64-zephyr-elf-nm.exe",
+      "osal_function_symbols": 0,
+      "osal_objects": 0,
+      "size": {
+        "bss": 230276,
+        "data": 536,
+        "dec": 379276,
+        "text": 148464
+      },
+      "status": "collected",
+      "trampoline_symbols": 0,
+      "zephyr_version": "4.4.99 (v4.4.0-7427-gc7991a892c2c)"
+    }
+  },
+  "g2_board": "nucleo_f429zi",
+  "threshold_ratio": "0.005",
+  "version": 1
+}
