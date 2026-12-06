@@ -1,0 +1,810 @@
+{
+  "files": {
+    "include/zeplod/app_config.h": {
+      "1_zephyr_include": 1,
+      "5_zephyr_macro": 2,
+      "9_external_config": 3
+    },
+    "include/zeplod/app_kv.h": {
+      "5_zephyr_macro": 1
+    },
+    "include/zeplod/app_main.h": {
+      "5_zephyr_macro": 2
+    },
+    "include/zeplod/connectivity_backend.h": {
+      "8_subsystem": 6
+    },
+    "include/zeplod/data_bus.h": {
+      "1_zephyr_include": 1,
+      "2_kern_symbol": 13,
+      "5_zephyr_macro": 3
+    },
+    "include/zeplod/event_dispatcher.h": {
+      "1_zephyr_include": 1,
+      "2_kern_symbol": 2,
+      "5_zephyr_macro": 1
+    },
+    "include/zeplod/event_system.h": {
+      "1_zephyr_include": 2,
+      "2_kern_symbol": 12,
+      "4_zephyr_type": 2,
+      "5_zephyr_macro": 20,
+      "6_log": 1,
+      "9_external_config": 1
+    },
+    "include/zeplod/event_timer.h": {
+      "1_zephyr_include": 1,
+      "2_kern_symbol": 4,
+      "5_zephyr_macro": 26
+    },
+    "include/zeplod/ipc_service.h": {
+      "1_zephyr_include": 3,
+      "2_kern_symbol": 16,
+      "4_zephyr_type": 3,
+      "5_zephyr_macro": 15
+    },
+    "include/zeplod/ipc_service_event.h": {
+      "1_zephyr_include": 2,
+      "5_zephyr_macro": 1
+    },
+    "include/zeplod/ipc_shared_mem.h": {
+      "1_zephyr_include": 2,
+      "2_kern_symbol": 2,
+      "4_zephyr_type": 2,
+      "5_zephyr_macro": 2
+    },
+    "include/zeplod/lock_order.h": {
+      "1_zephyr_include": 1,
+      "6_log": 1
+    },
+    "include/zeplod/module_base.h": {
+      "1_zephyr_include": 2,
+      "4_zephyr_type": 2,
+      "5_zephyr_macro": 1
+    },
+    "include/zeplod/module_dependency_planner.h": {
+      "5_zephyr_macro": 1
+    },
+    "include/zeplod/module_manager.h": {
+      "5_zephyr_macro": 1
+    },
+    "include/zeplod/ota_module.h": {
+      "8_subsystem": 2,
+      "9_external_config": 1
+    },
+    "include/zeplod/ota_transport.h": {
+      "8_subsystem": 3
+    },
+    "include/zeplod/recovery_policy.h": {
+      "8_subsystem": 1
+    },
+    "include/zeplod/sys_diag.h": {
+      "2_kern_symbol": 1,
+      "5_zephyr_macro": 1
+    },
+    "include/zeplod/sys_fault_dump.h": {
+      "2_kern_symbol": 3
+    },
+    "include/zeplod/sys_log.h": {
+      "1_zephyr_include": 1,
+      "2_kern_symbol": 2,
+      "9_external_config": 1
+    },
+    "include/zeplod/sys_secure_kv.h": {
+      "5_zephyr_macro": 1
+    },
+    "include/zeplod/sys_time.h": {
+      "2_kern_symbol": 1,
+      "5_zephyr_macro": 1
+    },
+    "include/zeplod/sys_timer.h": {
+      "1_zephyr_include": 1
+    },
+    "include/zeplod/sys_watchdog.h": {
+      "1_zephyr_include": 1,
+      "2_kern_symbol": 3
+    },
+    "src/app/app_kv.c": {
+      "1_zephyr_include": 6,
+      "2_kern_symbol": 51,
+      "3_time_byteswap": 8,
+      "5_zephyr_macro": 51,
+      "6_log": 2,
+      "8_subsystem": 8,
+      "9_external_config": 1
+    },
+    "src/app/app_main.c": {
+      "1_zephyr_include": 5,
+      "2_kern_symbol": 3,
+      "4_zephyr_type": 2,
+      "5_zephyr_macro": 28,
+      "6_log": 29,
+      "7_atomic_call": 9,
+      "8_subsystem": 3
+    },
+    "src/core/event_dispatcher.c": {
+      "1_zephyr_include": 3,
+      "2_kern_symbol": 78,
+      "3_time_byteswap": 4,
+      "4_zephyr_type": 7,
+      "5_zephyr_macro": 42,
+      "6_log": 39,
+      "7_atomic_call": 25
+    },
+    "src/core/event_dispatcher_autoinit.c": {
+      "1_zephyr_include": 2,
+      "2_kern_symbol": 1,
+      "5_zephyr_macro": 4,
+      "6_log": 9
+    },
+    "src/core/event_memory.c": {
+      "1_zephyr_include": 3,
+      "2_kern_symbol": 51,
+      "4_zephyr_type": 2,
+      "5_zephyr_macro": 22,
+      "6_log": 11,
+      "7_atomic_call": 5
+    },
+    "src/core/event_memory.h": {
+      "1_zephyr_include": 1,
+      "2_kern_symbol": 18,
+      "5_zephyr_macro": 7
+    },
+    "src/core/event_queue.c": {
+      "1_zephyr_include": 3,
+      "2_kern_symbol": 109,
+      "3_time_byteswap": 3,
+      "4_zephyr_type": 14,
+      "5_zephyr_macro": 37,
+      "6_log": 26,
+      "7_atomic_call": 46
+    },
+    "src/core/event_queue.h": {
+      "1_zephyr_include": 1,
+      "2_kern_symbol": 18,
+      "5_zephyr_macro": 2
+    },
+    "src/core/event_sticky.c": {
+      "1_zephyr_include": 1,
+      "2_kern_symbol": 24,
+      "4_zephyr_type": 1,
+      "5_zephyr_macro": 3,
+      "6_log": 7,
+      "7_atomic_call": 3
+    },
+    "src/core/event_system.c": {
+      "1_zephyr_include": 1,
+      "2_kern_symbol": 3,
+      "4_zephyr_type": 6,
+      "5_zephyr_macro": 4,
+      "6_log": 1
+    },
+    "src/core/event_system_compat.c": {
+      "1_zephyr_include": 2,
+      "5_zephyr_macro": 5,
+      "6_log": 10
+    },
+    "src/core/event_system_internal.h": {
+      "1_zephyr_include": 3,
+      "2_kern_symbol": 5,
+      "4_zephyr_type": 10,
+      "6_log": 4
+    },
+    "src/core/event_system_lifecycle.c": {
+      "1_zephyr_include": 1,
+      "2_kern_symbol": 15,
+      "4_zephyr_type": 1,
+      "5_zephyr_macro": 2,
+      "6_log": 29,
+      "7_atomic_call": 32
+    },
+    "src/core/event_system_memory.c": {
+      "1_zephyr_include": 1,
+      "2_kern_symbol": 29,
+      "5_zephyr_macro": 5,
+      "6_log": 12
+    },
+    "src/core/event_system_publish.c": {
+      "1_zephyr_include": 1,
+      "2_kern_symbol": 3,
+      "5_zephyr_macro": 3,
+      "6_log": 13,
+      "7_atomic_call": 1
+    },
+    "src/core/event_system_pubsub.c": {
+      "1_zephyr_include": 1,
+      "2_kern_symbol": 4,
+      "4_zephyr_type": 1,
+      "5_zephyr_macro": 3,
+      "6_log": 18,
+      "7_atomic_call": 14
+    },
+    "src/core/event_system_stats.c": {
+      "1_zephyr_include": 1,
+      "2_kern_symbol": 1,
+      "6_log": 2,
+      "7_atomic_call": 5
+    },
+    "src/core/event_timer.c": {
+      "1_zephyr_include": 1,
+      "2_kern_symbol": 37,
+      "4_zephyr_type": 1,
+      "5_zephyr_macro": 8,
+      "6_log": 5,
+      "7_atomic_call": 26
+    },
+    "src/core/event_timer.h": {
+      "1_zephyr_include": 2,
+      "2_kern_symbol": 7,
+      "4_zephyr_type": 3
+    },
+    "src/core/lock_order.c": {
+      "1_zephyr_include": 2,
+      "2_kern_symbol": 37,
+      "5_zephyr_macro": 9,
+      "6_log": 10
+    },
+    "src/data_bus/data_bus.c": {
+      "1_zephyr_include": 3,
+      "2_kern_symbol": 57,
+      "4_zephyr_type": 3,
+      "5_zephyr_macro": 23,
+      "6_log": 6,
+      "7_atomic_call": 24
+    },
+    "src/data_bus/data_bus_channel.c": {
+      "1_zephyr_include": 2,
+      "2_kern_symbol": 89,
+      "5_zephyr_macro": 20,
+      "6_log": 14,
+      "7_atomic_call": 49
+    },
+    "src/data_bus/data_bus_consumer.c": {
+      "1_zephyr_include": 2,
+      "2_kern_symbol": 42,
+      "5_zephyr_macro": 4,
+      "6_log": 10,
+      "7_atomic_call": 21
+    },
+    "src/data_bus/data_bus_event_bridge.c": {
+      "1_zephyr_include": 4,
+      "4_zephyr_type": 2,
+      "5_zephyr_macro": 11,
+      "6_log": 8,
+      "7_atomic_call": 10
+    },
+    "src/data_bus/data_bus_internal.h": {
+      "2_kern_symbol": 7,
+      "4_zephyr_type": 10,
+      "5_zephyr_macro": 1
+    },
+    "src/data_bus/data_bus_memory.c": {
+      "1_zephyr_include": 3,
+      "2_kern_symbol": 16,
+      "4_zephyr_type": 1,
+      "5_zephyr_macro": 14,
+      "6_log": 5,
+      "7_atomic_call": 5
+    },
+    "src/data_bus/data_bus_memory.h": {
+      "2_kern_symbol": 4,
+      "5_zephyr_macro": 1
+    },
+    "src/data_bus/data_bus_ready.c": {
+      "1_zephyr_include": 3,
+      "2_kern_symbol": 31,
+      "4_zephyr_type": 1,
+      "5_zephyr_macro": 3,
+      "6_log": 2,
+      "7_atomic_call": 17
+    },
+    "src/modules/connectivity/connectivity_module.c": {
+      "1_zephyr_include": 3,
+      "2_kern_symbol": 25,
+      "5_zephyr_macro": 34,
+      "6_log": 17,
+      "8_subsystem": 4
+    },
+    "src/modules/factory/factory_mode.c": {
+      "1_zephyr_include": 3,
+      "2_kern_symbol": 4,
+      "5_zephyr_macro": 9,
+      "6_log": 9
+    },
+    "src/modules/feature_gate/feature_gate.c": {
+      "1_zephyr_include": 3,
+      "2_kern_symbol": 4,
+      "5_zephyr_macro": 12,
+      "6_log": 5
+    },
+    "src/modules/ipc_service/ipc_pending_table.c": {
+      "1_zephyr_include": 1,
+      "2_kern_symbol": 2,
+      "5_zephyr_macro": 6,
+      "6_log": 3,
+      "7_atomic_call": 1
+    },
+    "src/modules/ipc_service/ipc_pending_table.h": {
+      "2_kern_symbol": 1,
+      "5_zephyr_macro": 1
+    },
+    "src/modules/ipc_service/ipc_service.c": {
+      "1_zephyr_include": 2,
+      "2_kern_symbol": 4,
+      "4_zephyr_type": 1,
+      "5_zephyr_macro": 8,
+      "6_log": 1,
+      "7_atomic_call": 2
+    },
+    "src/modules/ipc_service/ipc_service_call.c": {
+      "1_zephyr_include": 1,
+      "2_kern_symbol": 22,
+      "5_zephyr_macro": 29,
+      "6_log": 4,
+      "7_atomic_call": 4
+    },
+    "src/modules/ipc_service/ipc_service_dispatcher.c": {
+      "1_zephyr_include": 1,
+      "2_kern_symbol": 3,
+      "5_zephyr_macro": 10,
+      "6_log": 9,
+      "7_atomic_call": 3
+    },
+    "src/modules/ipc_service/ipc_service_event.c": {
+      "1_zephyr_include": 1,
+      "6_log": 1
+    },
+    "src/modules/ipc_service/ipc_service_example.c": {
+      "1_zephyr_include": 2,
+      "2_kern_symbol": 10,
+      "5_zephyr_macro": 10,
+      "6_log": 21,
+      "9_external_config": 1
+    },
+    "src/modules/ipc_service/ipc_service_internal.h": {
+      "1_zephyr_include": 2,
+      "2_kern_symbol": 2,
+      "4_zephyr_type": 1,
+      "5_zephyr_macro": 2
+    },
+    "src/modules/ipc_service/ipc_service_lifecycle.c": {
+      "1_zephyr_include": 1,
+      "2_kern_symbol": 27,
+      "4_zephyr_type": 1,
+      "5_zephyr_macro": 21,
+      "6_log": 12,
+      "7_atomic_call": 16,
+      "9_external_config": 2
+    },
+    "src/modules/ipc_service/ipc_service_worker.c": {
+      "1_zephyr_include": 1,
+      "2_kern_symbol": 1,
+      "5_zephyr_macro": 10,
+      "6_log": 12,
+      "7_atomic_call": 2
+    },
+    "src/modules/ipc_service/ipc_shared_mem.c": {
+      "1_zephyr_include": 2,
+      "2_kern_symbol": 8,
+      "5_zephyr_macro": 3,
+      "6_log": 21,
+      "7_atomic_call": 17
+    },
+    "src/modules/module_manager.c": {
+      "1_zephyr_include": 1,
+      "2_kern_symbol": 6,
+      "4_zephyr_type": 2,
+      "5_zephyr_macro": 4,
+      "6_log": 2,
+      "7_atomic_call": 2
+    },
+    "src/modules/module_manager_compat.c": {
+      "1_zephyr_include": 2,
+      "5_zephyr_macro": 4,
+      "6_log": 9
+    },
+    "src/modules/module_manager_dependency.c": {
+      "1_zephyr_include": 1,
+      "5_zephyr_macro": 1,
+      "6_log": 12
+    },
+    "src/modules/module_manager_event.c": {
+      "1_zephyr_include": 1,
+      "6_log": 4,
+      "7_atomic_call": 17
+    },
+    "src/modules/module_manager_internal.h": {
+      "1_zephyr_include": 2,
+      "2_kern_symbol": 1,
+      "4_zephyr_type": 2,
+      "5_zephyr_macro": 3
+    },
+    "src/modules/module_manager_lifecycle.c": {
+      "1_zephyr_include": 2,
+      "2_kern_symbol": 7,
+      "5_zephyr_macro": 11,
+      "6_log": 29,
+      "7_atomic_call": 33
+    },
+    "src/modules/module_manager_planner_internal.h": {
+      "5_zephyr_macro": 1
+    },
+    "src/modules/module_manager_registry.c": {
+      "1_zephyr_include": 1,
+      "2_kern_symbol": 2,
+      "6_log": 18,
+      "7_atomic_call": 13
+    },
+    "src/modules/module_manager_stats.c": {
+      "1_zephyr_include": 1,
+      "6_log": 7,
+      "7_atomic_call": 5
+    },
+    "src/modules/ota/ota_module.c": {
+      "1_zephyr_include": 6,
+      "2_kern_symbol": 14,
+      "5_zephyr_macro": 30,
+      "6_log": 17,
+      "8_subsystem": 19,
+      "9_external_config": 3
+    },
+    "src/modules/ota/ota_transport_null.c": {
+      "1_zephyr_include": 2
+    },
+    "src/modules/provisioning/provisioning_module.c": {
+      "1_zephyr_include": 3,
+      "2_kern_symbol": 5,
+      "5_zephyr_macro": 12,
+      "6_log": 13
+    },
+    "src/modules/recovery/recovery_policy.c": {
+      "1_zephyr_include": 5,
+      "4_zephyr_type": 3,
+      "5_zephyr_macro": 39,
+      "6_log": 11,
+      "7_atomic_call": 4,
+      "8_subsystem": 1
+    },
+    "src/modules/remote_ops/remote_ops.c": {
+      "1_zephyr_include": 3,
+      "2_kern_symbol": 9,
+      "5_zephyr_macro": 10,
+      "6_log": 4
+    },
+    "src/modules_examples/example_module_a.c": {
+      "1_zephyr_include": 3,
+      "2_kern_symbol": 19,
+      "4_zephyr_type": 1,
+      "5_zephyr_macro": 11,
+      "6_log": 20,
+      "7_atomic_call": 10
+    },
+    "src/modules_examples/example_module_b.c": {
+      "1_zephyr_include": 3,
+      "2_kern_symbol": 13,
+      "4_zephyr_type": 1,
+      "5_zephyr_macro": 13,
+      "6_log": 22,
+      "7_atomic_call": 11
+    },
+    "src/modules_examples/example_module_ipc.c": {
+      "1_zephyr_include": 4,
+      "2_kern_symbol": 10,
+      "4_zephyr_type": 2,
+      "5_zephyr_macro": 22,
+      "6_log": 14,
+      "7_atomic_call": 10,
+      "9_external_config": 1
+    },
+    "src/modules_examples/example_module_multi_dep.c": {
+      "1_zephyr_include": 3,
+      "5_zephyr_macro": 1,
+      "6_log": 6
+    },
+    "src/services/sys_diag.c": {
+      "1_zephyr_include": 4,
+      "2_kern_symbol": 1,
+      "5_zephyr_macro": 4,
+      "6_log": 2,
+      "8_subsystem": 7,
+      "9_external_config": 3
+    },
+    "src/services/sys_fault_dump.c": {
+      "1_zephyr_include": 4,
+      "2_kern_symbol": 17,
+      "5_zephyr_macro": 3,
+      "6_log": 3
+    },
+    "src/services/sys_log.c": {
+      "1_zephyr_include": 4,
+      "2_kern_symbol": 8,
+      "5_zephyr_macro": 11,
+      "6_log": 8,
+      "8_subsystem": 7,
+      "9_external_config": 3
+    },
+    "src/services/sys_memory.c": {
+      "1_zephyr_include": 2,
+      "2_kern_symbol": 14,
+      "5_zephyr_macro": 8,
+      "6_log": 20,
+      "8_subsystem": 10
+    },
+    "src/services/sys_secure_kv.c": {
+      "1_zephyr_include": 3,
+      "2_kern_symbol": 4,
+      "5_zephyr_macro": 3,
+      "6_log": 3
+    },
+    "src/services/sys_time.c": {
+      "1_zephyr_include": 3,
+      "2_kern_symbol": 6,
+      "5_zephyr_macro": 4,
+      "6_log": 2
+    },
+    "src/services/sys_timer.c": {
+      "1_zephyr_include": 4,
+      "2_kern_symbol": 48,
+      "3_time_byteswap": 2,
+      "4_zephyr_type": 1,
+      "5_zephyr_macro": 25,
+      "6_log": 26,
+      "7_atomic_call": 4
+    },
+    "src/services/sys_watchdog.c": {
+      "1_zephyr_include": 8,
+      "2_kern_symbol": 35,
+      "4_zephyr_type": 2,
+      "5_zephyr_macro": 25,
+      "6_log": 37,
+      "7_atomic_call": 2,
+      "8_subsystem": 14,
+      "9_external_config": 3
+    },
+    "tests/test_app_kv_migrate.c": {
+      "1_zephyr_include": 1,
+      "5_zephyr_macro": 3
+    },
+    "tests/test_concurrency_stress.c": {
+      "1_zephyr_include": 3,
+      "2_kern_symbol": 21,
+      "4_zephyr_type": 4,
+      "5_zephyr_macro": 28,
+      "6_log": 1,
+      "7_atomic_call": 11
+    },
+    "tests/test_connectivity_module.c": {
+      "1_zephyr_include": 2,
+      "2_kern_symbol": 5,
+      "5_zephyr_macro": 2
+    },
+    "tests/test_core_coverage.c": {
+      "1_zephyr_include": 2,
+      "2_kern_symbol": 7,
+      "4_zephyr_type": 1,
+      "5_zephyr_macro": 13,
+      "7_atomic_call": 2
+    },
+    "tests/test_core_coverage_extended.c": {
+      "1_zephyr_include": 2,
+      "2_kern_symbol": 1,
+      "4_zephyr_type": 1,
+      "5_zephyr_macro": 11,
+      "7_atomic_call": 3
+    },
+    "tests/test_data_bus.c": {
+      "1_zephyr_include": 3,
+      "2_kern_symbol": 77,
+      "4_zephyr_type": 7,
+      "5_zephyr_macro": 70,
+      "6_log": 3,
+      "7_atomic_call": 44
+    },
+    "tests/test_event_dispatcher.c": {
+      "1_zephyr_include": 2,
+      "2_kern_symbol": 2,
+      "4_zephyr_type": 7,
+      "5_zephyr_macro": 15,
+      "6_log": 1,
+      "7_atomic_call": 21
+    },
+    "tests/test_event_filter.c": {
+      "1_zephyr_include": 3,
+      "2_kern_symbol": 8,
+      "4_zephyr_type": 18,
+      "5_zephyr_macro": 16,
+      "6_log": 1,
+      "7_atomic_call": 60
+    },
+    "tests/test_event_memory.c": {
+      "1_zephyr_include": 2,
+      "2_kern_symbol": 11,
+      "6_log": 2
+    },
+    "tests/test_event_priority.c": {
+      "1_zephyr_include": 4,
+      "2_kern_symbol": 39,
+      "4_zephyr_type": 9,
+      "5_zephyr_macro": 29,
+      "6_log": 1,
+      "7_atomic_call": 36
+    },
+    "tests/test_event_queue.c": {
+      "1_zephyr_include": 2,
+      "2_kern_symbol": 28,
+      "5_zephyr_macro": 60,
+      "6_log": 1
+    },
+    "tests/test_event_sticky.c": {
+      "1_zephyr_include": 3,
+      "2_kern_symbol": 34,
+      "4_zephyr_type": 15,
+      "5_zephyr_macro": 31,
+      "6_log": 1,
+      "7_atomic_call": 60
+    },
+    "tests/test_event_stubs.h": {
+      "5_zephyr_macro": 2
+    },
+    "tests/test_event_system.c": {
+      "1_zephyr_include": 3,
+      "2_kern_symbol": 11,
+      "4_zephyr_type": 4,
+      "5_zephyr_macro": 11,
+      "6_log": 1,
+      "7_atomic_call": 9
+    },
+    "tests/test_event_system_compat.c": {
+      "1_zephyr_include": 2,
+      "4_zephyr_type": 1,
+      "5_zephyr_macro": 3,
+      "7_atomic_call": 2
+    },
+    "tests/test_event_timer.c": {
+      "1_zephyr_include": 3,
+      "2_kern_symbol": 17,
+      "4_zephyr_type": 3,
+      "5_zephyr_macro": 11,
+      "6_log": 1,
+      "7_atomic_call": 17
+    },
+    "tests/test_example_module_a.c": {
+      "1_zephyr_include": 3,
+      "2_kern_symbol": 7,
+      "4_zephyr_type": 1,
+      "5_zephyr_macro": 8,
+      "6_log": 1,
+      "7_atomic_call": 4
+    },
+    "tests/test_example_module_b.c": {
+      "1_zephyr_include": 3,
+      "6_log": 1
+    },
+    "tests/test_example_module_gpio.c": {
+      "1_zephyr_include": 3,
+      "6_log": 1
+    },
+    "tests/test_example_module_multi_dep.c": {
+      "1_zephyr_include": 3,
+      "6_log": 1
+    },
+    "tests/test_example_module_uart.c": {
+      "1_zephyr_include": 3,
+      "6_log": 1
+    },
+    "tests/test_factory_mode.c": {
+      "1_zephyr_include": 2,
+      "2_kern_symbol": 5,
+      "5_zephyr_macro": 2
+    },
+    "tests/test_factory_mode_no_kv.c": {
+      "1_zephyr_include": 2
+    },
+    "tests/test_feature_gate.c": {
+      "1_zephyr_include": 2,
+      "2_kern_symbol": 5,
+      "5_zephyr_macro": 2
+    },
+    "tests/test_ipc_service.c": {
+      "1_zephyr_include": 4,
+      "2_kern_symbol": 4,
+      "4_zephyr_type": 3,
+      "5_zephyr_macro": 37,
+      "6_log": 1,
+      "7_atomic_call": 17
+    },
+    "tests/test_lock_order.c": {
+      "1_zephyr_include": 1,
+      "5_zephyr_macro": 1
+    },
+    "tests/test_module_manager.c": {
+      "1_zephyr_include": 4,
+      "2_kern_symbol": 56,
+      "4_zephyr_type": 13,
+      "5_zephyr_macro": 41,
+      "6_log": 1,
+      "7_atomic_call": 44
+    },
+    "tests/test_ota_module.c": {
+      "1_zephyr_include": 2,
+      "2_kern_symbol": 6,
+      "5_zephyr_macro": 2
+    },
+    "tests/test_provisioning_module.c": {
+      "1_zephyr_include": 2,
+      "2_kern_symbol": 5,
+      "5_zephyr_macro": 3
+    },
+    "tests/test_recovery_policy.c": {
+      "1_zephyr_include": 2,
+      "5_zephyr_macro": 3
+    },
+    "tests/test_remote_ops.c": {
+      "1_zephyr_include": 2,
+      "2_kern_symbol": 4,
+      "5_zephyr_macro": 1
+    },
+    "tests/test_state_machine.c": {
+      "1_zephyr_include": 1
+    },
+    "tests/test_sys_diag.c": {
+      "1_zephyr_include": 2,
+      "2_kern_symbol": 1,
+      "5_zephyr_macro": 1
+    },
+    "tests/test_sys_fault_dump.c": {
+      "1_zephyr_include": 2
+    },
+    "tests/test_sys_log.c": {
+      "1_zephyr_include": 1
+    },
+    "tests/test_sys_memory.c": {
+      "1_zephyr_include": 2,
+      "6_log": 1
+    },
+    "tests/test_sys_secure_kv.c": {
+      "1_zephyr_include": 2,
+      "8_subsystem": 3
+    },
+    "tests/test_sys_time.c": {
+      "1_zephyr_include": 2,
+      "2_kern_symbol": 1,
+      "5_zephyr_macro": 1
+    },
+    "tests/test_sys_timer.c": {
+      "1_zephyr_include": 3,
+      "2_kern_symbol": 1,
+      "4_zephyr_type": 5,
+      "6_log": 1,
+      "7_atomic_call": 9
+    },
+    "tests/test_sys_watchdog.c": {
+      "1_zephyr_include": 2,
+      "2_kern_symbol": 2,
+      "5_zephyr_macro": 1,
+      "6_log": 1
+    },
+    "tests/ztest_sync.h": {
+      "1_zephyr_include": 2,
+      "2_kern_symbol": 7,
+      "4_zephyr_type": 3,
+      "5_zephyr_macro": 3,
+      "7_atomic_call": 4
+    }
+  },
+  "mode": "ratchet",
+  "neutral_file_count": 164,
+  "note": "Raw text counts including comments. Current counts must not exceed these values.",
+  "totals": {
+    "1_zephyr_include": 269,
+    "2_kern_symbol": 1496,
+    "3_time_byteswap": 17,
+    "4_zephyr_type": 186,
+    "5_zephyr_macro": 1202,
+    "6_log": 701,
+    "7_atomic_call": 791,
+    "8_subsystem": 88,
+    "9_external_config": 23
+  },
+  "version": 1
+}
