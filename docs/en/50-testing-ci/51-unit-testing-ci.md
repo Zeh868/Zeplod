@@ -12,7 +12,7 @@ This document describes how to build and run **ztest unit tests** in this reposi
 
 ## 1. Unit Tests (`tests/`)
 
-- **Purpose**: Run core logic on a **host simulation board**. This repository and its Zephyr 4.3.0 CI use **`native_sim`**.
+- **Purpose**: Run core logic on a **host simulation board**. This repository and its Zephyr 4.4.0 CI use **`native_sim`**.
 - **Details** (`prj.conf`, `prj_native_sim.conf`, writing cases, gcov): See **`tests/README.md`**.
 - **Recommended** (auto board selection):
 
@@ -30,7 +30,7 @@ west build -b native_sim tests/ --build-dir build_tests
 west build -t run --build-dir build_tests
 ```
 
-- **CI-aligned** (Zephyr 4.3.0 container):
+- **CI-aligned** (Zephyr 4.4.0 container):
 
 ```bash
 west build -b native_sim tests/ --build-dir build_tests
@@ -80,14 +80,16 @@ This document covers:
 ## 2. Continuous Integration (GitHub Actions / GitLab)
 
 - **GitHub**: **`.github/workflows/ci.yml`**
-- **GitLab**: **`.gitlab-ci.yml`** (aligned with GitHub capabilities, see **[CI Platform Setup Guide.md](52-ci-platform-setup.md)**)
+- **GitLab**: **`.gitlab-ci.yml`** (host tests and ARM compile track GitHub; it does **not** include the QEMU runtime job below. See **[CI Platform Setup Guide.md](52-ci-platform-setup.md)**)
 
-Both typically include (subject to actual YAML):
+Subject to the YAML, GitHub usually includes:
 
 | Job Type | Typical Content |
 |----------|----------------|
 | **Code Quality** | **`shellcheck`** (`scripts/*.sh`), **`pre-commit run --all-files`** (including **clang-format**, YAML, trailing whitespace, etc., consistent with **`.pre-commit-config.yaml`**) |
-| **Build** | Main project and **`tests/`** on **`native_sim`** (Zephyr 4.3.0 CI image), plus ARM matrix smoke builds |
+| **Host tests** | Main project and **`tests/`** on **`native_sim`** (Zephyr 4.4.0 CI image). `native_sim` is a host process, not QEMU |
+| **QEMU runtime** | `tests/` ztest on **`qemu_riscv32`** (`scripts/run_qemu_ztest.sh`). Does not cover a physical PHY, board peripherals, or wall-clock accuracy |
+| **ARM compile** | `nucleo_f429zi`, `nucleo_f767zi`, and `disco_l475_iot1` are compile-only |
 
 **Version Alignment**: Zephyr container version used by CI is documented in **`Zephyr Version and CI Guide.md`**; local **`ZEPHYR_BASE`** is recommended to be compatible with CI main version line to reduce "passed locally, failed on CI".
 
@@ -109,7 +111,9 @@ The following host-coverage path is for Linux/WSL2. macOS must use the
 
 ```bash
 # Build tests with coverage
-west build -b native_sim tests/ --build-dir build_tests -- -DCMAKE_C_FLAGS="--coverage"
+# CONFIG_COVERAGE links gcov into the native simulator. CMAKE_C_FLAGS=--coverage does not.
+# The GitHub Actions src/core/ gate is CORE_COVERAGE_MIN (79) in ci.yml.
+west build -b native_sim tests/ --build-dir build_tests -- -DCONFIG_COVERAGE=y
 
 # Run tests
 west build -t run --build-dir build_tests

@@ -40,6 +40,10 @@ west build -b mimxrt1050_fire/mimxrt1052/qspi . \
 west build -b qemu_riscv32 . \
   -- -DCONF_FILE="prj.conf;conf/profiles/standard.conf;conf/features/data_bus.conf;conf/features/thread_ipc.conf;conf/targets/qemu.conf"
 
+# RTT 控制台（控制台/shell/日志切到 SEGGER RTT，配合 J-Link RTT Viewer）
+west build -b mimxrt1064_evk . -d build_rt1064 -p always -- \
+  -DEXTRA_CONF_FILE=conf/targets/rtt_console.conf
+
 # 可选功能叠加
 west build -b nucleo_l4r5zi . -- -DEXTRA_CONF_FILE=conf/features/ota.conf
 west build -b nucleo_l4r5zi . -- -DEXTRA_CONF_FILE=conf/features/diag.conf
@@ -48,6 +52,7 @@ west build -b nucleo_l4r5zi . -- -DEXTRA_CONF_FILE=conf/features/secure_kv.conf
 west build -b nucleo_l4r5zi . -- -DEXTRA_CONF_FILE=conf/features/sys_time.conf
 west build -b nucleo_l4r5zi . -- -DEXTRA_CONF_FILE=conf/features/net_stub.conf
 west build -b nucleo_l4r5zi . -- -DEXTRA_CONF_FILE=conf/features/factory_mode.conf
+west build -b nucleo_l4r5zi . -- -DEXTRA_CONF_FILE=conf/features/benchmark.conf
 west build -b nucleo_l4r5zi . -- -DEXTRA_CONF_FILE=conf/features/scale.conf
 west build -b nucleo_l4r5zi . -- -DEXTRA_CONF_FILE="conf/features/scale.conf;conf/profiles/sku_gateway.conf"
 west build -b nucleo_l4r5zi . -- -DEXTRA_CONF_FILE=conf/targets/production.conf
@@ -77,11 +82,13 @@ west build -b <board> . -- -DEXTRA_CONF_FILE=conf/examples/gpio_uart.conf
 | `features/factory_mode.conf` | 工厂产测模块 |
 | `features/remote_ops.conf` | 远程运维钩子 |
 | `features/feature_gate.conf` | 功能开关 license 槽位 |
+| `features/benchmark.conf` | 事件系统性能基准（`bench` shell 命令 + 程序化 API） |
 | `features/scale.conf` | Phase 5 规模化三合一 |
 | `profiles/sku_gateway.conf` | 网关 SKU 示例 |
 | `features/boot_fast.conf` | 快速/极限启动优化 |
 | `targets/production.conf` | 量产固件叠加（关闭 factory） |
 | `targets/qemu.conf` | QEMU 仿真裁剪 |
+| `targets/rtt_console.conf` | RTT 控制台目标（日志通道 0 / shell 通道 1） |
 | `targets/mcuboot.conf` | 主动 ingest（write_chunk / flash_img） |
 | `targets/mcumgr_smp.conf` | MCUmgr SMP 被动接入（产品推荐） |
 | `examples/gpio_uart.conf` | GPIO/UART 示例 |
