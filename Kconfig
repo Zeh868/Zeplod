@@ -5,6 +5,8 @@
 # (ZTEST, LOG, HEAP_MEM_POOL_SIZE, CONSOLE, SERIAL, GPIO, etc.)
 rsource "Kconfig.zephyr"
 
+rsource "src/osal/Kconfig"
+
 menu "Event System Configuration"
 
 config EVENT_SYSTEM

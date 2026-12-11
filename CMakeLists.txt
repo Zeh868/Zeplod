@@ -233,6 +233,9 @@ message(STATUS "Build Target: ${BUILD_TARGET}")
 # Project Source Files
 # =============================================================================
 
+# OSAL port（Zephyr 默认为类型别名与一个线程跳板）
+add_subdirectory(src/osal)
+
 # Core Event System
 add_subdirectory(src/core)
 

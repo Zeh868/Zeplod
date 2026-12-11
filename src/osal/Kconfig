@@ -1,0 +1,38 @@
+# OSAL port 能力
+# SPDX-License-Identifier: Apache-2.0
+
+menu "OSAL"
+
+config ZEPL_OS
+	bool "Enable the OS abstraction layer"
+	default y
+	select POLL
+	help
+	  Compile the OSAL port into the application. The default port is Zephyr.
+
+config ZEPL_OS_PORT
+	string "OSAL port name"
+	default "zephyr"
+	help
+	  Informative name of the selected port. The C port switch is ZEPL_OS_PORT_ZEPHYR.
+
+config ZEPL_OS_HAS_DWORK
+	bool "Delayable work is available"
+	default y
+	help
+	  The Zephyr port implements delayable work with the system work queue.
+
+config ZEPL_OS_HAS_THREAD_NAME
+	bool "Thread names are available"
+	default THREAD_NAME
+	help
+	  Follow the RTOS thread-name switch.
+
+config ZEPL_OS_COMMON_REFERENCE
+	bool "Compile the common OSAL reference into this Zephyr build"
+	default n
+	help
+	  Test-only switch. Link the shared join wrapper, slab and notify queue.
+	  The product build leaves this off.
+
+endmenu

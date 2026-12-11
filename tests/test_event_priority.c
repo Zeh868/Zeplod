@@ -2,8 +2,8 @@
  * @file test_event_priority.c
  * @brief 优先级有序分发测试（须 CONFIG_EVENT_PRIORITY_DISPATCH=y）
  * @author zeh (china_qzh@163.com)
- * @version 1.1
- * @date 2026-09-29
+ * @version 1.2
+ * @date 2026-12-06
  *
  * 覆盖：批出队排序、同级 FIFO、remaining 回灌、aging 提档与饿死界、
  * aging 未生效窗口负控、与 DROP_LOWEST 共用 scratch、pause/resume、
@@ -19,6 +19,7 @@
  * Date Version Author Description
  * 2026-09-27 1.0 zeh 初始版本
  * 2026-09-29 1.1 zeh 覆盖 process_all 排空回调新发布事件，以及分发线程重入
+ * 2026-12-06 1.2 zeh native_sim 上批出队短于一个系统节拍，空转后再等中断
  */
 
 #include <zephyr/kernel.h>
@@ -571,6 +572,7 @@ ZTEST(test_event_priority, test_priority_reorder_allows_isr_when_capacity_availa
     event_t       out[PRIO_ISR_REORDER_OUT];
     event_t       filler = {0};
     queue_stats_t stats;
+    uint32_t      now_ms;
 
     prio_test_reset();
     zassert_equal(event_queue_init(&g_isr_reorder_queue, g_isr_reorder_buffer, PRIO_ISR_REORDER_CAPACITY), EVENT_OK,
@@ -581,7 +583,8 @@ ZTEST(test_event_priority, test_priority_reorder_allows_isr_when_capacity_availa
     memset(&g_isr_reorder_event, 0, sizeof(g_isr_reorder_event));
     g_isr_reorder_event.type = PRIO_TYPE_CRIT;
     g_isr_reorder_event.priority = EVENT_PRIORITY_CRITICAL;
-    g_isr_reorder_event.timestamp = k_uptime_get_32();
+    now_ms = k_uptime_get_32();
+    g_isr_reorder_event.timestamp = now_ms;
     atomic_set(&g_isr_reorder_attempts, 0);
     atomic_set(&g_isr_reorder_successes, 0);
     atomic_set(&g_isr_reorder_failures, 0);
@@ -601,7 +604,7 @@ ZTEST(test_event_priority, test_priority_reorder_allows_isr_when_capacity_availa
         if (event_queue_depth(&g_isr_reorder_queue) < PRIO_ISR_REORDER_CAPACITY) {
             event_status_t ret;
 
-            filler.timestamp = k_uptime_get_32();
+            filler.timestamp = now_ms;
             ret = event_queue_enqueue(&g_isr_reorder_queue, &filler, QUEUE_OVERFLOW_DROP_NEWEST, K_NO_WAIT);
             zassert_true(ret == EVENT_OK || ret == EVENT_ERR_QUEUE_FULL, "filler enqueue returned %d", ret);
         }

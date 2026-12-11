@@ -13,6 +13,7 @@ Task entry: [05-task-navigation.md](05-task-navigation.md) · Full index: [02-do
 | Code path | Documentation | Notes |
 |-----------|---------------|-------|
 | `scripts/project_layout.ps1` / `.sh` / `.py` | [63 §2](../60-debugging/63-scripts-and-tools.md), [15 §5](../10-environment-build/15-creating-new-app-guide.md) | app/framework layout, `Get-ZephyrQemuConfFile`, `Set-ZephyrConsoleUtf8` |
+| `scripts/check_osal_boundary.py` | [63 §3.8](../60-debugging/63-scripts-and-tools.md), [28](../20-architecture/28-osal-cross-platform-design.md) | OSAL neutral-set boundary; baseline `scripts/osal_boundary_baseline.json` |
 | `scripts/run_qemu.ps1` | [14](../10-environment-build/14-qemu-simulation-guide.md), [63 §3.2](../60-debugging/63-scripts-and-tools.md) | `-Board`, `-BuildOnly`, `-Target` |
 | `scripts/run_tests.ps1` | [14 §6](../10-environment-build/14-qemu-simulation-guide.md), [51](../50-testing-ci/51-unit-testing-ci.md) | env vars, QEMU tests |
 | `scripts/run_qemu_ztest.sh` | [14 §6.8](../10-environment-build/14-qemu-simulation-guide.md), [63 §3.2.1](../60-debugging/63-scripts-and-tools.md) | `qemu_riscv32` ztest; not `native_sim` |

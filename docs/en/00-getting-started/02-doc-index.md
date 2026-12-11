@@ -27,7 +27,8 @@ docs/
 │   │   ├── 22-模块化软件设计的详细方法.md
 │   │   ├── 23-框架核心技术实现细节.md
 │   │   ├── 26-稳定性与可维护性优化建议.md
-│   │   └── 27-核心架构重构路线图.md
+│   │   ├── 27-核心架构重构路线图.md
+│   │   └── 28-OSAL跨平台适配设计.md
 │   ├── 30-核心模块/
 │   │   ├── 31-事件系统详细使用说明.md
 │   │   ├── 32-模块系统详细使用说明.md
@@ -140,7 +141,8 @@ For a **separate Git repo** with zeplod under `framework/` (e.g. zephyr_gateway)
 3. **[23-framework-internals.md](../20-architecture/23-framework-internals.md)** — Event System, Module Manager, memory management implementation details.
 4. **[26-stability-maintainability.md](../20-architecture/26-stability-maintainability.md)** — Stability and maintainability recommendations (internal).
 5. **[27-architecture-roadmap.md](../20-architecture/27-architecture-roadmap.md)** — Core architecture refactoring roadmap (internal).
-6. **[38-thread-service-lifecycle.md](../30-core-modules/38-thread-service-lifecycle.md)** — Thread service lifecycle conventions.
+6. **[28-osal-cross-platform-design.md](../20-architecture/28-osal-cross-platform-design.md)** — Frozen OSAL cross-RTOS baseline (v3.6).
+7. **[38-thread-service-lifecycle.md](../30-core-modules/38-thread-service-lifecycle.md)** — Thread service lifecycle conventions.
 
 ---
 
@@ -172,6 +174,7 @@ For a **separate Git repo** with zeplod under `framework/` (e.g. zephyr_gateway)
 | **[21-modular-design-methodology.md](../20-architecture/21-modular-design-methodology.md)** | Overall methodology and principles of modular design | Architects, tech leads |
 | **[22-modular-design-detailed.md](../20-architecture/22-modular-design-detailed.md)** | Interface design, dependency management, lifecycle, communication, layered architecture | **Architecture design, module developers** |
 | **[23-framework-internals.md](../20-architecture/23-framework-internals.md)** | Event System, Module Manager, memory management internals, thread safety, performance tradeoffs, interview Q&A | **Architecture learning, interview prep** |
+| **[28-osal-cross-platform-design.md](../20-architecture/28-osal-cross-platform-design.md)** | Frozen OSAL cross-RTOS baseline: interface, stages, and acceptance | Architects and port implementers |
 
 ### 30-Core Modules
 
