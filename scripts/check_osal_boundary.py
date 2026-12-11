@@ -176,13 +176,15 @@ def git_ls_files(root: Path, *paths: str) -> list[str]:
 def is_neutral(path: str) -> bool:
     """判断路径是否属于中立集且不在平台白名单内。
 
-    只接受 ``.c`` / ``.h``。Zephyr port 目录与 ``tests/compat/`` 不属于中立集。
+    只接受 ``.c`` / ``.h``。Zephyr 与 FreeRTOS port 目录、``tests/compat/`` 不属于中立集。
     """
     if not path.endswith((".c", ".h")):
         return False
     if path in WHITELIST or path.startswith("tests/compat/"):
         return False
     if path.startswith("include/zeplod/zepl_os/port/zephyr/"):
+        return False
+    if path.startswith("include/zeplod/zepl_os/port/freertos/"):
         return False
     if path.startswith(("src/core/", "src/data_bus/", "src/services/", "src/app/")):
         return True
@@ -474,6 +476,7 @@ def self_test() -> int:
     check(not is_neutral("src/app/app_shell.c"), "shell whitelist")
     check(is_neutral("include/zeplod/zepl_os/zepl_os.h"), "public osal header")
     check(not is_neutral("include/zeplod/zepl_os/port/zephyr/zepl_os_zephyr.h"), "zephyr port header")
+    check(not is_neutral("include/zeplod/zepl_os/port/freertos/zepl_os_freertos.h"), "freertos port header")
     check(is_neutral("src/osal/common/join.c"), "osal common")
     check(is_neutral("src/osal/zepl_start.c"), "osal top-level")
     check(not is_neutral("src/osal/port/freertos/thread.c"), "freertos port")

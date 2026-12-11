@@ -10,13 +10,11 @@
 
 ## 必做区（清空即交付）
 
-S0 与 S1 必做项已清空：`OSAL-002`、`OSAL-010`、`OSAL-011`、`OSAL-012`、`OSAL-013`。证据在完成记录。
-
-下一阶段是 **S2 FreeRTOS OSAL 薄片**（`OSAL-020`～`OSAL-022`）。本轮不开始。先实测 A2、A4、A5、A7、A8；任一假设不成立立刻停手，不得进入 **S3**。S3 完成并达 `--goal == 0` 后才推进 **S4** 与 **S5a**。
+S0/S1/S2 已清空，证据在完成记录。S3 及以后本轮不做。S4、S5a 仍等 S3 完成且 `--goal == 0`。
 
 ## 必要入口
 
-- 完成记录：[docs/04-记录/完成记录.md](docs/04-记录/完成记录.md)（`OSAL-001`、`OSAL-002`、`OSAL-003`、`OSAL-010`～`OSAL-013` 已验收）
+- 完成记录：[docs/04-记录/完成记录.md](docs/04-记录/完成记录.md)（`OSAL-001`、`OSAL-002`、`OSAL-003`、`OSAL-010`～`OSAL-013`、`OSAL-020`～`OSAL-022` 已验收）
 - 受控基线：[28-OSAL跨平台适配设计.md](docs/zh-CN/20-架构设计/28-OSAL跨平台适配设计.md)（v3.6 加 2026-12-06 施工修订；源稿 sha256 前 12 位 `42976a6dad7d`）
 - 冻结设计稿（本地草稿，已由 `OSAL-003` 发布）：[2026-12-06-OSAL-cross-platform-design.md](file:///D:/Projects/shared/Zeplod/docs/superpowers/specs/2026-12-06-OSAL-cross-platform-design.md)
 - 边界规则只读原型：[2026-12-06-osal-boundary-prototype.py](file:///D:/Projects/shared/Zeplod/docs/superpowers/specs/2026-12-06-osal-boundary-prototype.py)

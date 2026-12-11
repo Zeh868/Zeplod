@@ -4,12 +4,13 @@
  *
  * 覆盖 §4.4 的线程标识、同步、队列、内存、定时器、时间、原子、字节序、延迟工作和五类全零反初始化。
  * @author zeh
- * @version 1.1
- * @date 2026-12-06
+ * @version 1.2
+ * @date 2026-12-11
  *
  * @par 修改日志:
  *
  * Date       Version Author Description
+ * 2026-12-11 1.2     zeh    补 A2/A4/A5/A7/A8、优先级、定时器回调与反初始化后重建
  * 2026-12-06 1.1     zeh    补线程标识、截止时间换算、让出与私有工作队列
  * 2026-12-06 1.0     zeh    一致性用例
  */
@@ -24,6 +25,12 @@ static zepl_os_atomic_t    g_atomic_value = ZEPL_OS_ATOMIC_INIT(0);
 static zepl_os_thread_id_t g_worker_self_id;
 
 ZEPL_OS_STACK_DEFINE(g_worker_stack, 2048);
+ZEPL_OS_STACK_DEFINE(g_a8_stack, 2048);
+ZEPL_OS_STACK_DEFINE(g_a2_stack, 2048);
+ZEPL_OS_STACK_DEFINE(g_a7_stack, 2048);
+ZEPL_OS_STACK_DEFINE(g_prio_hi_stack, 2048);
+ZEPL_OS_STACK_DEFINE(g_prio_lo_stack, 2048);
+ZEPL_OS_STACK_DEFINE(g_reinit_stack, 2048);
 ZEPL_OS_SLAB_DEFINE(g_osal_slab, 32, 2, sizeof(void*));
 #if ZEPL_OS_HAS_DWORK
 ZEPL_OS_STACK_DEFINE(g_osal_workq_stack, 2048);
@@ -264,6 +271,231 @@ ZTEST(osal_conformance, test_mem_timer_time_atomic_dwork) {
     (void) dwork_sem;
     (void) dwork_expiry;
 #endif
+}
+
+static void worker_nop(void* arg) {
+    (void) arg;
+}
+
+static zepl_os_sem_t g_a2_block;
+
+static void worker_a2(void* arg) {
+    (void) arg;
+    (void) zepl_os_sem_take(&g_a2_block, ZEPL_OS_FOREVER);
+}
+
+static zepl_os_atomic_t g_a7_entered;
+
+static void worker_a7(void* arg) {
+    (void) arg;
+    (void) zepl_os_atomic_inc(&g_a7_entered);
+}
+
+static int g_prio_seq[2];
+static int g_prio_n;
+
+static void worker_prio(void* arg) {
+    uintptr_t id = (uintptr_t) arg;
+
+    if (g_prio_n < 2) {
+        g_prio_seq[g_prio_n] = (int) id;
+        g_prio_n++;
+    }
+}
+
+static int             g_timer_cb_isr;
+static int             g_timer_cb_put;
+static uint32_t        g_timer_cb_value = 0xa5a5a5a5u;
+static zepl_os_msgq_t* g_timer_cb_queue;
+
+static void timer_from_task(zepl_os_timer_t* timer) {
+    (void) timer;
+    g_timer_cb_isr = zepl_os_is_in_isr() ? 1 : 0;
+    zepl_os_sem_give_from_isr(g_timer_sem);
+    g_timer_cb_put = zepl_os_msgq_put_from_isr(g_timer_cb_queue, &g_timer_cb_value);
+}
+
+static void timer_nop(zepl_os_timer_t* timer) {
+    (void) timer;
+}
+
+ZTEST(osal_conformance, test_a8_join_then_recreate) {
+    zepl_os_thread_t thread;
+    int              i;
+
+    for (i = 0; i < 1000; i++) {
+        zepl_os_thread_id_t id;
+        int                 rc;
+
+        id = zepl_os_thread_create(&thread, g_a8_stack, ZEPL_OS_STACK_SIZEOF(g_a8_stack), worker_nop, NULL, 5,
+                                   ZEPL_OS_NO_WAIT);
+        zassert_not_null(id);
+        rc = zepl_os_thread_join(&thread, ZEPL_OS_MS(1000));
+        zassert_ok(rc);
+        if ((id == NULL) || (rc != 0)) {
+            break;
+        }
+    }
+    zassert_ok(zepl_os_thread_deinit(&thread));
+}
+
+ZTEST(osal_conformance, test_a7_suspended_create_name_start) {
+    zepl_os_thread_t    thread;
+    zepl_os_thread_id_t id;
+
+    (void) zepl_os_atomic_clear(&g_a7_entered);
+    id = zepl_os_thread_create(&thread, g_a7_stack, ZEPL_OS_STACK_SIZEOF(g_a7_stack), worker_a7, NULL, 5,
+                               ZEPL_OS_FOREVER);
+    zassert_not_null(id);
+    zepl_os_thread_sleep(ZEPL_OS_MS(10));
+    zassert_equal(zepl_os_atomic_get(&g_a7_entered), 0);
+#if ZEPL_OS_HAS_THREAD_NAME
+    zassert_ok(zepl_os_thread_set_name(&thread, "a7"));
+#else
+    {
+        int name_rc = zepl_os_thread_set_name(&thread, "a7");
+
+        zassert_true((name_rc == 0) || (name_rc == -ENOTSUP));
+    }
+#endif
+    zassert_ok(zepl_os_thread_start(&thread));
+    zassert_ok(zepl_os_thread_join(&thread, ZEPL_OS_MS(1000)));
+    zassert_true(zepl_os_atomic_get(&g_a7_entered) >= 1);
+    zassert_ok(zepl_os_thread_deinit(&thread));
+}
+
+ZTEST(osal_conformance, test_a5_one_ms_sleep) {
+    int64_t before;
+
+    zassert_false(ZEPL_OS_TIMEOUT_EQ(ZEPL_OS_MS(1), ZEPL_OS_NO_WAIT));
+    before = zepl_os_uptime_get();
+    zepl_os_thread_sleep(ZEPL_OS_MS(1));
+    zassert_true((zepl_os_uptime_get() - before) >= 1);
+}
+
+ZTEST(osal_conformance, test_a4_wait_data_leaves_message) {
+    uint8_t        storage[ZEPL_OS_MSGQ_STORAGE_SIZE(sizeof(uint32_t), 2)];
+    zepl_os_msgq_t queue;
+    uint32_t       in = 0x55aa55aau;
+    uint32_t       out = 0u;
+
+    zassert_ok(zepl_os_msgq_init(&queue, (char*) storage, sizeof(storage), sizeof(in), 2u));
+    zassert_equal(zepl_os_msgq_wait_data(&queue, ZEPL_OS_MS(1)), -EAGAIN);
+    zassert_ok(zepl_os_msgq_put(&queue, &in, ZEPL_OS_NO_WAIT));
+    zassert_ok(zepl_os_msgq_wait_data(&queue, ZEPL_OS_NO_WAIT));
+    zassert_equal(zepl_os_msgq_num_used_get(&queue), 1u);
+    zassert_ok(zepl_os_msgq_get(&queue, &out, ZEPL_OS_NO_WAIT));
+    zassert_equal(out, in);
+    zassert_ok(zepl_os_msgq_deinit(&queue));
+}
+
+ZTEST(osal_conformance, test_a2_join_timeout_then_repeat) {
+    zepl_os_thread_t    thread;
+    zepl_os_thread_id_t id;
+
+    zassert_ok(zepl_os_sem_init(&g_a2_block, 0u, 1u));
+    id = zepl_os_thread_create(&thread, g_a2_stack, ZEPL_OS_STACK_SIZEOF(g_a2_stack), worker_a2, NULL, 5,
+                               ZEPL_OS_NO_WAIT);
+    zassert_not_null(id);
+    zassert_equal(zepl_os_thread_join(&thread, ZEPL_OS_MS(20)), -EAGAIN);
+    zepl_os_sem_give(&g_a2_block);
+    zassert_ok(zepl_os_thread_join(&thread, ZEPL_OS_MS(1000)));
+    zassert_ok(zepl_os_thread_join(&thread, ZEPL_OS_NO_WAIT));
+    zassert_ok(zepl_os_thread_deinit(&thread));
+    zassert_ok(zepl_os_sem_deinit(&g_a2_block));
+}
+
+ZTEST(osal_conformance, test_priority_smaller_value_runs_first) {
+    zepl_os_thread_t high;
+    zepl_os_thread_t low;
+
+    g_prio_n = 0;
+    zassert_not_null(zepl_os_thread_create(&low, g_prio_lo_stack, ZEPL_OS_STACK_SIZEOF(g_prio_lo_stack), worker_prio,
+                                           (void*) (uintptr_t) 4, 4, ZEPL_OS_FOREVER));
+    zassert_not_null(zepl_os_thread_create(&high, g_prio_hi_stack, ZEPL_OS_STACK_SIZEOF(g_prio_hi_stack), worker_prio,
+                                           (void*) (uintptr_t) 1, 1, ZEPL_OS_FOREVER));
+    zassert_ok(zepl_os_thread_start(&low));
+    zassert_ok(zepl_os_thread_start(&high));
+    zepl_os_thread_sleep(ZEPL_OS_MS(50));
+    zassert_ok(zepl_os_thread_join(&high, ZEPL_OS_MS(1000)));
+    zassert_ok(zepl_os_thread_join(&low, ZEPL_OS_MS(1000)));
+    zassert_equal(g_prio_n, 2);
+    zassert_equal(g_prio_seq[0], 1);
+    zassert_equal(g_prio_seq[1], 4);
+    zassert_ok(zepl_os_thread_deinit(&high));
+    zassert_ok(zepl_os_thread_deinit(&low));
+}
+
+ZTEST(osal_conformance, test_timer_callback_from_isr_path) {
+    uint8_t         storage[ZEPL_OS_MSGQ_STORAGE_SIZE(sizeof(uint32_t), 2)];
+    zepl_os_msgq_t  queue;
+    zepl_os_timer_t timer;
+    zepl_os_sem_t   sem;
+    uint32_t        out = 0u;
+
+    zassert_ok(zepl_os_msgq_init(&queue, (char*) storage, sizeof(storage), sizeof(g_timer_cb_value), 2u));
+    zassert_ok(zepl_os_sem_init(&sem, 0u, 1u));
+    g_timer_sem = &sem;
+    g_timer_cb_queue = &queue;
+    g_timer_cb_isr = -1;
+    g_timer_cb_put = -1;
+    zassert_ok(zepl_os_timer_init(&timer, timer_from_task, NULL));
+    zassert_ok(zepl_os_timer_start(&timer, ZEPL_OS_MS(10), ZEPL_OS_NO_WAIT));
+    zassert_ok(zepl_os_sem_take(&sem, ZEPL_OS_MS(1000)));
+#if ZEPL_OS_TIMER_RUNS_IN_ISR
+    zassert_true(g_timer_cb_isr != 0);
+#else
+    zassert_false(g_timer_cb_isr != 0);
+#endif
+    zassert_equal(g_timer_cb_put, 0);
+    zassert_ok(zepl_os_msgq_get(&queue, &out, ZEPL_OS_NO_WAIT));
+    zassert_equal(out, g_timer_cb_value);
+    zassert_ok(zepl_os_timer_stop(&timer));
+    zassert_ok(zepl_os_timer_deinit(&timer));
+    zassert_ok(zepl_os_sem_deinit(&sem));
+    zassert_ok(zepl_os_msgq_deinit(&queue));
+}
+
+ZTEST(osal_conformance, test_deinit_zero_then_reinit) {
+    zepl_os_thread_t    thread;
+    zepl_os_mutex_t     mutex;
+    zepl_os_sem_t       sem;
+    zepl_os_msgq_t      queue;
+    zepl_os_timer_t     timer;
+    uint8_t             storage[ZEPL_OS_MSGQ_STORAGE_SIZE(sizeof(uint32_t), 1)];
+    zepl_os_thread_id_t id;
+
+    memset(&thread, 0, sizeof(thread));
+    memset(&mutex, 0, sizeof(mutex));
+    memset(&sem, 0, sizeof(sem));
+    memset(&queue, 0, sizeof(queue));
+    memset(&timer, 0, sizeof(timer));
+
+    zassert_ok(zepl_os_thread_deinit(&thread));
+    zassert_ok(zepl_os_thread_deinit(&thread));
+    zassert_ok(zepl_os_mutex_deinit(&mutex));
+    zassert_ok(zepl_os_mutex_deinit(&mutex));
+    zassert_ok(zepl_os_sem_deinit(&sem));
+    zassert_ok(zepl_os_sem_deinit(&sem));
+    zassert_ok(zepl_os_msgq_deinit(&queue));
+    zassert_ok(zepl_os_msgq_deinit(&queue));
+    zassert_ok(zepl_os_timer_deinit(&timer));
+    zassert_ok(zepl_os_timer_deinit(&timer));
+
+    zassert_ok(zepl_os_mutex_init(&mutex));
+    zassert_ok(zepl_os_mutex_deinit(&mutex));
+    zassert_ok(zepl_os_sem_init(&sem, 0u, 1u));
+    zassert_ok(zepl_os_sem_deinit(&sem));
+    zassert_ok(zepl_os_msgq_init(&queue, (char*) storage, sizeof(storage), sizeof(uint32_t), 1u));
+    zassert_ok(zepl_os_msgq_deinit(&queue));
+    zassert_ok(zepl_os_timer_init(&timer, timer_nop, NULL));
+    zassert_ok(zepl_os_timer_deinit(&timer));
+
+    id = zepl_os_thread_create(&thread, g_reinit_stack, ZEPL_OS_STACK_SIZEOF(g_reinit_stack), worker_nop, NULL, 5,
+                               ZEPL_OS_NO_WAIT);
+    zassert_not_null(id);
+    zassert_ok(zepl_os_thread_join(&thread, ZEPL_OS_MS(1000)));
+    zassert_ok(zepl_os_thread_deinit(&thread));
 }
 
 ZTEST_SUITE(osal_conformance, NULL, NULL, NULL, NULL, NULL);

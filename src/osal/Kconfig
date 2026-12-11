@@ -28,4 +28,11 @@ config ZEPL_OS_HAS_THREAD_NAME
 	help
 	  Follow the RTOS thread-name switch.
 
+config ZEPL_OS_COMMON_REFERENCE
+	bool "Compile the common OSAL reference into this Zephyr build"
+	default n
+	help
+	  Test-only switch. Link the shared join wrapper, slab and notify queue.
+	  The product build leaves this off.
+
 endmenu
