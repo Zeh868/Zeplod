@@ -876,4 +876,3 @@ Internal independent review ran for 3 rounds, which is the cap. After round 3 th
 ### 12.3 Suggested focus
 
 - Whether G1 and G2 are reachable as written: any contradiction among the neutral set, the whitelist, and the nine rules, or any definition that makes the goal unreachable. That is the failure type that came back in all three internal rounds.
-
